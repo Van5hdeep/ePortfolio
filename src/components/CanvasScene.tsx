@@ -6,6 +6,16 @@ import { gsap } from "@/lib/gsap";
 import { useAnyViewVisible } from "@/lib/visibility";
 import { degrade, improve, useQuality } from "@/lib/quality";
 
+// @react-three/fiber 9.x still constructs THREE.Clock, which three flags as deprecated. Upstream issue:
+// drop only that one warning (nothing else) until R3F updates.
+if (typeof window !== "undefined") {
+  const warn = console.warn;
+  console.warn = (...a: unknown[]) => {
+    if (typeof a[0] === "string" && a[0].includes("THREE.Clock: This module has been deprecated")) return;
+    warn.apply(console, a);
+  };
+}
+
 /** Renders frames from the single gsap ticker, only while a view is on screen. */
 function Driver() {
   const advance = useThree((s) => s.advance);

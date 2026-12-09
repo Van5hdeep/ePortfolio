@@ -31,7 +31,7 @@ export default function Nav() {
     <>
       <header
         className={`fixed inset-x-0 top-0 z-50 flex items-center justify-between container-x py-5 border-b transition-colors duration-500 ${
-          scrolled ? "border-line bg-bg/70" : "border-transparent"
+          scrolled ? "border-line bg-bg/90" : "border-transparent"
         }`}
       >
         <Link href="/" aria-label={`${site.name}, home`} className="font-display text-xl font-semibold tracking-wide" onClick={() => setOpen(false)}>

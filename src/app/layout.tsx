@@ -6,6 +6,7 @@ import Boot from "@/components/Boot";
 import SmoothScroll from "@/components/SmoothScroll";
 import Grain from "@/components/Grain";
 import Cursor from "@/components/Cursor";
+import Intro from "@/components/Intro";
 import Nav from "@/components/Nav";
 import CanvasHost from "@/components/CanvasHost";
 import ZoomOverlay from "@/components/ZoomOverlay";
@@ -40,6 +41,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <CanvasHost />
         <Nav />
         <div className="relative z-10">{children}</div>
+        <Intro />
         <ZoomOverlay />
         <Grain />
         <Cursor />

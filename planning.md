@@ -13,7 +13,7 @@
 
 ### PLAN-001 — Portfolio v1: dark cinematic build with placeholders
 - **Created:** 2026-12-09 (Opus). Amended same day, before execution: smoothness rules (section 7), fonts already in place, `.gitignore` merge.
-- **Status:** Ready — not executed
+- **Status:** Executed 2026-12-09 (Sonnet 5.5) — awaiting UI review
 - **Goal:** Build the first working version of the portfolio with real structure, motion and effects, but **placeholder content only** (except the name "Vanshdeep Mishra"). Stop after the build so the user can review the UI before any real content is added.
 
 #### 1. Creative direction (decided)
@@ -154,7 +154,21 @@ The site must feel smooth, not just work. These rules apply to every step below.
 Real content, SEO metadata beyond the basic title, Open Graph images, sitemap, analytics, deployment.
 
 #### Execution notes
-_(Executor fills this in: date, model, what was built, any deviations from the plan and why.)_
+**Executed 2026-12-09 by Sonnet 5.5.** All 10 build steps done. `npm run build` and `eslint` pass clean. Run with `npm run dev` → http://localhost:3000. Testing aid: `?gl=off` forces the no-WebGL fallback, `?gl=force` skips the GPU-tier check.
+
+**Built:** Next.js 16 + Tailwind 4 foundation; single shared `<Canvas>` with drei `View`; infinite draggable gallery (+ Grid/List toggle, static-grid fallback); card → case-study zoom + `/work/[slug]` template (9 statically generated pages, next-project teaser); hero "VM" particle morph (cursor repel, scroll dissolve); dot-matrix intro (skip button / any key, once per session); Experience, About, Contact (magnetic buttons, copy-email toast); custom cursor, grain, Lenis + GSAP single loop, SplitText reveals; 36 generated placeholder WebPs (`scripts/make-placeholders.mjs`).
+
+**Deviations (and why):**
+- Scaffold folder is `scaffold-tmp`, not `_scaffold` (npm rejects names starting with `_`).
+- Removed `cacheComponents` / `partialPrefetching` from `next.config.ts` (create-next-app enabled them). They made `/work/[slug]` throw an "instant navigation" error and the plan doesn't need them.
+- Gallery hover/click uses grid math instead of raycasting (same result for a flat grid, cheaper per frame).
+- Intro does not literally morph into the hero `<h1>` (different positions); the dots settle into solid type, then the overlay fades out over the hero.
+- Gallery view in the canvas uses an orthographic pixel-unit camera, so the DOM zoom overlay matches the card rect exactly.
+- The one `THREE.Clock deprecated` warning (from @react-three/fiber 9.8 internals) is filtered in `CanvasScene.tsx`; remove when R3F updates.
+- ESLint `react-hooks/immutability` is disabled per-file in `GalleryScene.tsx` / `HeroScene.tsx` (R3F per-frame uniform mutation is intentional); `purity` in `HeroScene.tsx` (one-time random buffers).
+- Mobile hero/gallery tested at 375×812; reduced-motion code paths written but not exercised (no media emulation in the pane); `?gl=off` fallback verified.
+
+**Performance check (production build, `npm run start`):** the in-app browser pane caps `requestAnimationFrame` at ~30 fps even on the no-WebGL page, so a 16 ms frame budget could NOT be measured here. What was measured while scrolling the full page twice and dragging the gallery for ~200 frames: 0 long tasks, 0 long-animation-frames, CLS 0, no console warnings/errors. 4× CPU throttle and the adaptive-quality kick-in (`PerformanceMonitor` → dpr then particle count) were **not** verified; please check in Chrome DevTools (Performance panel, 4× throttle) on a real machine.
 
 ---
 

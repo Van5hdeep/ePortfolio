@@ -24,7 +24,6 @@ export default function Intro() {
       markIntroDone();
       return;
     }
-    try { sessionStorage.setItem(KEY, "1"); } catch {}
 
     const cv = canvas.current!;
     const ctx = cv.getContext("2d")!;
@@ -37,6 +36,7 @@ export default function Intro() {
     const finish = () => {
       if (!alive) return;
       alive = false;
+      try { sessionStorage.setItem(KEY, "1"); } catch {} // set on completion so dev StrictMode remounts still play it
       root.style.overflow = "";
       markIntroDone();
       setMounted(false);
