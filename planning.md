@@ -358,7 +358,7 @@ After the intro, the pixel name (section A) cycles through the name written in o
 - Deviation: reduced-motion and no-WebGL use the static 2D pixel name (NameFallback) rather than a slow twinkle.
 - Deviation: Russian uses Manrope (Clash Display Cyrillic coverage not verified).
 - Deviation: removed the body background so the fixed backdrop (z-index -1) shows; html background still provides the base colour.
-- Verified at 503px and 1280px widths: intro frozen mid-formation and fully formed, hover lift, Hindi/Arabic/Japanese/English morph, ?gl=off fallback, no console errors after the edit, lint and production build clean. Not verified: a true 60fps (the in-app browser caps rAF), a 375px mobile pass, Chinese/Russian/Punjabi visually.
+- Verified at 503px and 1280px widths: intro frozen mid-formation and fully formed, hover lift, Hindi/Arabic/Japanese/English morph, ?gl=off fallback, no console errors after the edit, lint and production build clean. Follow-up pass at 375x812: layout holds (names wrap to two lines), English, Chinese, Arabic, Japanese and Punjabi seen legible; Japanese is thin/sparse at mobile pixel size. Russian: font loads and renders real glyphs (canvas check), but the cycle stalls while the in-app pane is hidden so the live pixel version was not captured. Still not verified: true 60fps.
 - Nav sign still pending from the user.
 
 ---
