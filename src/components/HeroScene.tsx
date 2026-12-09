@@ -64,7 +64,7 @@ const FRAG = /* glsl */ `
 
 const MAX = 12000;
 
-/** Sample the tagline into slot-sized pixel space (origin = slot centre, y up). Left-aligned, tracked out to fill the slot. */
+/** Sample the tagline into slot-sized pixel space (origin = slot centre, y up). Centred, tracked out to fill the slot. */
 async function sampleTagline(text: string, family: string, w: number, h: number, mobile: boolean, count: number) {
   try { await document.fonts.load(`500 100px ${family}`); } catch {}
   const cw = Math.max(Math.round(w), 8), ch = Math.max(Math.round(h), 8);
@@ -74,13 +74,13 @@ async function sampleTagline(text: string, family: string, w: number, h: number,
   const lines = mobile ? text.split(".").map((p, i, arr) => (i < arr.length - 1 ? p + "." : p)) : [text];
   const fs = (ch * 0.8) / lines.length;
   x.font = `500 ${fs}px ${family}`;
-  x.textAlign = "left"; x.textBaseline = "middle"; x.fillStyle = "#fff";
+  x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = "#fff";
   lines.forEach((l, i) => {
     x.letterSpacing = "0px";
     const base = x.measureText(l).width;
     const spacing = Math.min(Math.max((cw - base) / Math.max(l.length - 1, 1), 0), fs * 0.3);
     x.letterSpacing = spacing + "px";
-    x.fillText(l, 0, (i + 0.5) * (ch / lines.length));
+    x.fillText(l, cw / 2 + spacing / 2, (i + 0.5) * (ch / lines.length));
   });
   const data = x.getImageData(0, 0, cw, ch).data;
   const pts: number[] = [];

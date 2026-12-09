@@ -57,24 +57,24 @@ export default function Hero() {
         <div aria-hidden="true" className="absolute inset-0 dot-pattern opacity-60 [mask-image:radial-gradient(ellipse_at_30%_50%,#000,transparent_70%)]" />
       )}
       {gl && <HeroScene g={g} mobile={caps.mobile} />}
-      <div className="absolute inset-x-0 bottom-0 container-x pb-14 md:pb-16">
-        <div className="w-fit">
-          <SplitHeading as="h1" afterIntro className="font-display text-[clamp(2.4rem,7.2vw,7rem)] leading-[1] font-light uppercase tracking-normal">
+      <div className="absolute inset-0 container-x flex items-center justify-center">
+        <div className="w-fit text-center">
+          <SplitHeading as="h1" afterIntro className="font-display text-[clamp(2.4rem,7.2vw,7rem)] leading-[1] font-light uppercase tracking-normal text-center">
             <span ref={h1} data-hero-name>{site.name}</span>
           </SplitHeading>
           {/* Tagline slot: the particles form the tagline here. Real text stays for assistive tech. */}
           <div ref={slot} className="relative mt-4 h-[5.5rem] md:h-[clamp(3.5rem,7vw,6.5rem)] w-full">
             {caps.ready && !gl ? (
-              <p className="font-display font-light text-[clamp(1.5rem,3.4vw,3.25rem)] leading-none text-muted">{site.tagline}</p>
+              <p className="font-display font-light text-[clamp(1.5rem,3.4vw,3.25rem)] leading-none text-muted text-center">{site.tagline}</p>
             ) : (
               <p className="sr-only">{site.tagline}</p>
             )}
           </div>
         </div>
-        <p ref={hint} className="label hidden sm:flex items-center gap-3 absolute right-[clamp(1.25rem,4vw,4rem)] bottom-14 md:bottom-16" aria-hidden="true">
-          Scroll <span className="inline-block h-px w-10 bg-muted" />
-        </p>
       </div>
+      <p ref={hint} className="label hidden sm:flex items-center gap-3 absolute right-[clamp(1.25rem,4vw,4rem)] bottom-14 md:bottom-16" aria-hidden="true">
+        Scroll <span className="inline-block h-px w-10 bg-muted" />
+      </p>
     </section>
   );
 }
