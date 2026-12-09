@@ -1,7 +1,7 @@
 "use client";
 import { useRef } from "react";
 import { gsap, SplitText, useGSAP } from "@/lib/gsap";
-import { introReady } from "@/lib/intro";
+import { introPlayed, introReady } from "@/lib/intro";
 
 type Props = { children: React.ReactNode; as?: "h1" | "h2" | "h3" | "p"; className?: string; delay?: number; trigger?: boolean; afterIntro?: boolean };
 
@@ -18,6 +18,8 @@ export default function SplitHeading({ children, as: Tag = "h2", className, dela
         let split: SplitText | undefined;
         Promise.all([document.fonts.ready, afterIntro ? introReady : Promise.resolve()]).then(() => {
           if (!ref.current) return;
+          // The dot intro already placed this text exactly: no second animation.
+          if (afterIntro && introPlayed()) return;
           split = SplitText.create(el, {
             type: "lines",
             mask: "lines",

@@ -2,7 +2,8 @@
 
 > **How this file works**
 > - Plans are written by Opus; code is written by Sonnet (or any model) in a separate session.
-> - **"Execute latest plan"** means: execute ONLY the plan under **## Latest plan** below. Never execute anything under **## Plan history**.
+> - **"Execute latest plan"** means: execute the whole plan under **## Latest plan** below (all its sections, plus any of its change sets not yet executed). Never execute anything under **## Plan history**. If there is no plan under Latest plan, execute nothing.
+> - **"Execute latest changes"** means: execute ONLY the change sets under the latest plan's **Changes** section whose status is "Ready — not executed". Leave the rest of the plan alone.
 > - A plan is added here only after the user says yes to saving it. The new plan becomes **Latest plan**; the previous one moves, unchanged, to the top of **Plan history**.
 > - The executor does not rewrite the plan. When done, it updates the plan's **Status** line and adds what changed or went differently under **Execution notes**.
 > - Full rules: see `CLAUDE.md` in this folder.
@@ -14,6 +15,7 @@
 ### PLAN-001 — Portfolio v1: dark cinematic build with placeholders
 - **Created:** 2026-12-09 (Opus). Amended same day, before execution: smoothness rules (section 7), fonts already in place, `.gitignore` merge.
 - **Status:** Executed 2026-12-09 (Sonnet 5.5) — awaiting UI review
+- **Change sets:** CHANGE-01 (Executed 2026-12-09). See "Changes to PLAN-001" at the end of this plan.
 - **Goal:** Build the first working version of the portfolio with real structure, motion and effects, but **placeholder content only** (except the name "Vanshdeep Mishra"). Stop after the build so the user can review the UI before any real content is added.
 
 #### 1. Creative direction (decided)
@@ -169,6 +171,72 @@ Real content, SEO metadata beyond the basic title, Open Graph images, sitemap, a
 - Mobile hero/gallery tested at 375×812; reduced-motion code paths written but not exercised (no media emulation in the pane); `?gl=off` fallback verified.
 
 **Performance check (production build, `npm run start`):** the in-app browser pane caps `requestAnimationFrame` at ~30 fps even on the no-WebGL page, so a 16 ms frame budget could NOT be measured here. What was measured while scrolling the full page twice and dragging the gallery for ~200 frames: 0 long tasks, 0 long-animation-frames, CLS 0, no console warnings/errors. 4× CPU throttle and the adaptive-quality kick-in (`PerformanceMonitor` → dpr then particle count) were **not** verified; please check in Chrome DevTools (Performance panel, 4× throttle) on a real machine.
+
+#### Changes to PLAN-001
+_Change sets are smaller edits to this plan after it was built. "Execute latest changes" runs only the change sets below whose status is "Ready — not executed", oldest first. It does not re-run sections 1–10 above._
+
+##### PLAN-001 / CHANGE-01: intro timing and position, light caps name, tagline particles, "Coming Soon" experience
+- **Created:** 2026-12-09 (Opus), from the user's review of the v1 UI.
+- **Status:** Executed 2026-12-09 (Sonnet 5.5)
+- **Scope:** only the items below. The gallery (effect 3), the zoom into case studies (effect 4), About, Contact, case study pages, smoothness rules and safety nets stay as they are, and must still work afterwards.
+- **Do NOT touch:** the "VM" monogram in the nav (top-left). The user will supply a custom sign to replace it in a later change.
+
+**A. Name style: light weight, all capitals** (applies to the intro and the hero `<h1>`)
+- Hero `<h1>` (`src/components/Hero.tsx`): change `font-semibold` to **`font-light` (Clash Display weight 300)** and add **`uppercase`**, so it renders "VANSHDEEP MISHRA". Keep `site.name` as "Vanshdeep Mishra" in `site.ts` (the page title and footer © stay as they are).
+- Replace `tracking-tight` with **`tracking-normal`**, so canvas-drawn text in the intro matches the DOM without a letter-spacing conversion. If any tracking is used, the intro canvas must set `ctx.letterSpacing` to the identical px value.
+- Intro canvas (`src/components/Intro.tsx`): draw with weight **300** (both the dots sample and the solid text), uppercase, and wait for `document.fonts.load('300 100px <family>')`.
+- Light strokes are thin, so check the dots still read clearly as letters. If not, lower the sample `step` (e.g. 6 → 4 desktop, 5 → 3 mobile) and adjust dot radius. Don't thicken the font.
+
+**B. Dot matrix reveal: slower, 5–10 s, and no jump at the end**
+- **Timing:** total about **7–8 s** before the site is revealed. Put all timings in one `INTRO_TIMING` constant at the top of `Intro.tsx` so the user can tune it. Suggested beats:
+  1. 0 → 1.2 s: scattered dots fade in faintly and twinkle (no movement yet).
+  2. 1.2 → 5.2 s: dots drift **slowly** into the letter positions (`power2.inOut`; spread per-dot stagger across most of this window, so letters assemble gradually, not all at once).
+  3. 5.2 → 6.4 s: hold on the glowing dot-matrix name with a gentle shimmer (small alpha/size variation per dot).
+  4. 6.4 → 7.4 s: dots fill in to solid light type.
+  5. 7.4 → 8.2 s: the intro background fades out, revealing the page.
+- Skip (button, any key, click) and once-per-session behaviour stay exactly as now. Reduced motion still skips the intro.
+- **Position fix (the important part):** today the intro draws the name centred on screen while the hero `<h1>` sits bottom-left, so the name visibly jumps when the intro ends. The intro must instead draw the name **exactly where the hero `<h1>` is laid out**:
+  - After fonts load, measure the hero `<h1>`'s text lines from the DOM: give the h1 text a ref, use a `Range` over its text node and `range.getClientRects()` to get one rect per rendered line (this also handles the 2-line wrap on mobile). Read its computed `font-size`.
+  - Draw each line on the offscreen canvas left-aligned at `x = rect.left` and baseline `y = rect.top + metrics.fontBoundingBoxAscent` (use `ctx.measureText` with the same font), with `textBaseline = 'alphabetic'`, `textAlign = 'left'`. Sample the dots from that, and draw the solid text in the same place.
+  - The intro must not change the hero layout while measuring (the h1 is already rendered under the overlay; it can be `visibility: visible` but covered).
+  - On window resize during the intro: skip to the end (simplest and safe).
+- **No second animation on the h1:** when the intro played, the hero `<h1>` must **not** run its SplitHeading line reveal afterwards (that slide-up is part of the "shift"). It should simply already be there when the overlay fades. Implement via a flag in `src/lib/intro.ts` (e.g. `introPlayed()`, true only if the dot intro actually ran or was skipped mid-way), checked by `SplitHeading` when `afterIntro` is set. When the intro did not play (already seen this session, reduced motion, landing on another route), keep the current line reveal.
+- **Check:** take a screenshot right before the overlay fades and one right after. The name must be in the same place, size and weight (≤ 1–2 px difference), on desktop (1440×900) and mobile (375×812).
+
+**C. Particle morph: tagline "Builder.Innovator" under the name (replaces the "VM" particles)**
+- `site.ts`: `tagline: "Builder.Innovator"` (exact text and casing as the user wrote it).
+- In the hero's bottom block, replace the placeholder tagline `<p>` with a **tagline slot** directly under the `<h1>`, left-aligned with it: a block with a fixed responsive height (about `clamp(3.5rem, 7vw, 6.5rem)`), width matching the h1's text width. Keep the "Scroll" hint on the right of that row.
+- The hero particles (`HeroScene.tsx`) now form **"Builder.Innovator"** inside that slot instead of "VM":
+  - Sample the text from a wide offscreen canvas (e.g. 1600×240) using Clash Display weight **500**, so the strokes are thick enough to read as particles. Desktop: one line. Mobile (< 768px): two lines, "Builder." and "Innovator".
+  - Position and scale come from the slot's rect, measured with a `ResizeObserver` and stored in a ref (never `getBoundingClientRect` every frame). Convert from page pixels to the hero view's coordinates the same way the pointer is converted now.
+  - Keep: scattered → formed animation starting **after the intro finishes** (~2.2 s), cursor repel (scale the repel radius to the slot, e.g. about 0.9× its height), scroll dissolve into dust, adaptive particle count. Re-tune particle size/count so the word looks dense and crisp at 12k desktop / 3k mobile.
+  - Remove the big "VM" particle shape from the hero entirely (`site.monogram` stays, it is still used by the nav).
+- Accessibility and fallbacks: the slot contains the real text "Builder.Innovator" as visually hidden HTML (`sr-only`) when particles are shown. With no WebGL (`?gl=off`) the slot shows the text as visible HTML in Clash Display, light, muted colour. With reduced motion, particles appear already formed and static (as now).
+
+**D. Experience section: "Coming Soon"**
+- The user hasn't had an internship yet. Don't invent entries.
+- `site.ts`: make `experience` an empty array (keep the type).
+- `Experience.tsx`: keep the "Experience" label and the heading. When `experience` is empty, render a **"Coming Soon" tag** instead of the timeline: a pill with a hairline accent border, small uppercase label text, and a small glowing accent dot that slowly pulses (opacity/scale only). It fades in on scroll like the other sections. No extra copy.
+- When entries are added later, the existing timeline must come back automatically (keep that code path).
+
+**E. No changes:** infinite draggable gallery, About placeholder, nav "VM", Contact, case studies.
+
+**Steps**
+1. A + B (name style and intro), then verify the no-jump check.
+2. C (tagline particles).
+3. D (Coming Soon).
+4. Verify: `npm run build` and lint pass. In the browser pane at desktop and mobile sizes: full intro plays ~7–8 s, skip works, name doesn't move at handover, tagline particles form under the name, repel and scroll dissolve work, gallery + zoom still work, Experience shows "Coming Soon", `?gl=off` shows the text tagline, console clean.
+5. Commit ("CHANGE-01: …"), set this change's Status to `Executed YYYY-MM-DD (model)`, fill in its Execution notes, then stop and ask the user to review. The nav sign is still pending from the user.
+
+**Execution notes (CHANGE-01)**
+Executed 2026-12-09 (Sonnet 5.5). All of A–D done; build and lint pass; gallery, zoom, About, Contact, nav "VM" untouched.
+
+- **A.** Hero `<h1>` is `font-light uppercase tracking-normal`; size changed to `clamp(2.4rem,7.2vw,7rem)` (was `10vw` / 9rem) because the all-caps name would not fit on one line at the old size. Intro draws weight 300, uppercase; sample `step` scales with type size (`round(fontSize/34)`, min 2) so the thin strokes still read.
+- **B.** `INTRO_TIMING` constant at the top of `Intro.tsx` (8.2 s total, beats as suggested). The intro measures the hero name's lines with a `Range` and draws at the same left/baseline. Measured at `?introAt=7.3` (desktop): intro ink spans x 41→756, hero heading box x 41→757. `SplitHeading` skips its reveal when `introPlayed()` (new flag in `lib/intro.ts`). Resize only skips when the viewport changes by >40 px wide / >150 px tall (hiding the scrollbar fires a harmless resize that otherwise skipped the intro).
+- **B (QA aid, not in plan):** `?introAt=<seconds>` freezes the intro at that time, because the in-app browser pane stalls animation frames whenever it is hidden. Handy for screenshots; harmless otherwise.
+- **C.** Tagline is `Builder.Innovator` (slot under the h1; `w-fit` wrapper so it matches the name's width). Particles sample the tagline at weight 500, left-aligned and tracked out to fill the slot, re-sampled by a `ResizeObserver` (never per frame). Mobile uses two lines ("Builder." / "Innovator", slot `5.5rem`). The "VM" particle shape is gone from the hero. `?gl=off` shows the tagline as visible light muted text; with particles it is `sr-only`. Particle point size raised to 1.9 desktop / 2.3 mobile for crisper letters.
+- **D.** `site.experience` is `[]`; Experience shows a "Coming Soon" pill with a pulsing accent dot (opacity/scale only). The timeline code path returns automatically when entries are added.
+- **Not verified:** the live ~8 s intro motion end-to-end in the pane (hidden pane stalls rAF), and the pixel-level before/after screenshot pair at 1440×900 / 375×812. Desktop was checked at the pane's 1024×768 and mobile at 375×812; the numeric handover measurement above is the evidence. Please watch the intro once in Chrome (clear `sessionStorage` or use a new tab).
 
 ---
 

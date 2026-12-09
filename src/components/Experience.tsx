@@ -5,6 +5,7 @@ import { gsap, useGSAP } from "@/lib/gsap";
 import SplitHeading from "./SplitHeading";
 
 export default function Experience() {
+  const hasEntries = site.experience.length > 0;
   const root = useRef<HTMLElement>(null);
   const line = useRef<HTMLDivElement>(null);
 
@@ -12,6 +13,10 @@ export default function Experience() {
     () => {
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
+        if (!hasEntries) {
+          gsap.from("[data-soon]", { opacity: 0, y: 24, duration: 0.9, ease: "power3.out", scrollTrigger: { trigger: "[data-soon]", start: "top 88%", once: true } });
+          return;
+        }
         gsap.fromTo(
           line.current,
           { scaleY: 0 },
@@ -31,6 +36,12 @@ export default function Experience() {
       <SplitHeading as="h2" className="font-display text-4xl md:text-6xl font-semibold mb-16">
         <span id="exp-title">Where I&apos;ve worked</span>
       </SplitHeading>
+      {!hasEntries ? (
+        <div data-soon className="inline-flex items-center gap-3 border border-accent/40 px-5 py-2.5">
+          <span aria-hidden="true" className="soon-dot size-2 rounded-full bg-accent shadow-[0_0_12px_var(--accent)]" />
+          <span className="text-xs uppercase tracking-[0.18em]">Coming Soon</span>
+        </div>
+      ) : (
       <div data-tl className="relative pl-8 md:pl-12">
         <div className="absolute left-0 top-0 h-full w-px bg-line" aria-hidden="true" />
         <div ref={line} className="absolute left-0 top-0 h-full w-px bg-accent origin-top" aria-hidden="true" />
@@ -48,6 +59,7 @@ export default function Experience() {
           ))}
         </ol>
       </div>
+      )}
     </section>
   );
 }

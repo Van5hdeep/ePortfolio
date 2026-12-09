@@ -6,9 +6,15 @@ import { OrthographicCamera, View } from "@react-three/drei";
 import * as THREE from "three";
 import { gsap } from "@/lib/gsap";
 import { introReady } from "@/lib/intro";
-import { useQuality } from "@/lib/quality";
+import { getQuality, useQuality } from "@/lib/quality";
+import { site } from "@/content/site";
 
-export type HeroState = { pointer: { x: number; y: number; inside: boolean }; fontFamily: string };
+export type HeroState = {
+  pointer: { x: number; y: number; inside: boolean };
+  fontFamily: string;
+  slotEl: HTMLElement | null; // the tagline slot the particles form inside
+  sectionEl: HTMLElement | null; // hero section (= the view rect)
+};
 
 const VERT = /* glsl */ `
   attribute vec2 aTarget;
@@ -58,34 +64,41 @@ const FRAG = /* glsl */ `
 
 const MAX = 12000;
 
-async function sampleMonogram(text: string, family: string, count: number) {
-  try { await document.fonts.load(`700 300px ${family}`); } catch {}
-  const w = 760, h = 440;
+/** Sample the tagline into slot-sized pixel space (origin = slot centre, y up). Left-aligned, tracked out to fill the slot. */
+async function sampleTagline(text: string, family: string, w: number, h: number, mobile: boolean, count: number) {
+  try { await document.fonts.load(`500 100px ${family}`); } catch {}
+  const cw = Math.max(Math.round(w), 8), ch = Math.max(Math.round(h), 8);
   const c = document.createElement("canvas");
-  c.width = w; c.height = h;
+  c.width = cw; c.height = ch;
   const x = c.getContext("2d", { willReadFrequently: true })!;
-  x.font = `700 400px ${family}`;
-  x.textAlign = "center"; x.textBaseline = "middle";
-  x.fillStyle = "#fff";
-  x.fillText(text, w / 2, h / 2 + 20);
-  const data = x.getImageData(0, 0, w, h).data;
+  const lines = mobile ? text.split(".").map((p, i, arr) => (i < arr.length - 1 ? p + "." : p)) : [text];
+  const fs = (ch * 0.8) / lines.length;
+  x.font = `500 ${fs}px ${family}`;
+  x.textAlign = "left"; x.textBaseline = "middle"; x.fillStyle = "#fff";
+  lines.forEach((l, i) => {
+    x.letterSpacing = "0px";
+    const base = x.measureText(l).width;
+    const spacing = Math.min(Math.max((cw - base) / Math.max(l.length - 1, 1), 0), fs * 0.3);
+    x.letterSpacing = spacing + "px";
+    x.fillText(l, 0, (i + 0.5) * (ch / lines.length));
+  });
+  const data = x.getImageData(0, 0, cw, ch).data;
   const pts: number[] = [];
-  const step = 3;
-  for (let j = 0; j < h; j += step)
-    for (let i = 0; i < w; i += step)
-      if (data[(j * w + i) * 4 + 3] > 128) pts.push(i - w / 2, -(j - h / 2));
-  const n = pts.length / 2;
+  for (let j = 0; j < ch; j++)
+    for (let i = 0; i < cw; i++)
+      if (data[(j * cw + i) * 4 + 3] > 128) pts.push(i - cw / 2, ch / 2 - j);
+  const n = Math.max(pts.length / 2, 1);
   const out = new Float32Array(count * 2);
   // shuffle-pick so any prefix (drawRange) still covers the whole shape evenly
   const order = Array.from({ length: n }, (_, i) => i);
   for (let i = n - 1; i > 0; i--) { const k = (Math.random() * (i + 1)) | 0; [order[i], order[k]] = [order[k], order[i]]; }
   for (let i = 0; i < count; i++) {
-    const s = order[i % n];
-    const jitter = i >= n ? 2 : 0;
-    out[i * 2] = pts[s * 2] + (Math.random() - 0.5) * jitter;
-    out[i * 2 + 1] = pts[s * 2 + 1] + (Math.random() - 0.5) * jitter;
+    const sI = order[i % n];
+    const jitter = i >= n ? 1.2 : 0;
+    out[i * 2] = (pts[sI * 2] ?? 0) + (Math.random() - 0.5) * jitter;
+    out[i * 2 + 1] = (pts[sI * 2 + 1] ?? 0) + (Math.random() - 0.5) * jitter;
   }
-  return { positions: out, boxH: h };
+  return out;
 }
 
 function Particles({ g, mobile }: { g: React.RefObject<HeroState>; mobile: boolean }) {
@@ -93,6 +106,7 @@ function Particles({ g, mobile }: { g: React.RefObject<HeroState>; mobile: boole
   const gl = useThree((s) => s.gl);
   const q = useQuality();
   const count = mobile ? 3000 : MAX;
+  const slot = useMemo(() => ({ x: 0, y: 0, w: 1, h: 1 }), []);
 
   const { geometry, material } = useMemo(() => {
     const geometry = new THREE.BufferGeometry();
@@ -112,28 +126,47 @@ function Particles({ g, mobile }: { g: React.RefObject<HeroState>; mobile: boole
       blending: THREE.AdditiveBlending,
       uniforms: {
         uTime: { value: 0 }, uForm: { value: 0 }, uScroll: { value: 0 }, uScale: { value: 1 }, uPx: { value: 1 },
-        uSize: { value: 2.2 }, uRepel: { value: 130 }, uCenter: { value: new THREE.Vector2() },
+        uSize: { value: mobile ? 2.3 : 1.9 }, uRepel: { value: 90 }, uCenter: { value: new THREE.Vector2() },
         uMouse: { value: new THREE.Vector2(-1e5, -1e5) }, uView: { value: new THREE.Vector2(1, 1) },
       },
     });
     return { geometry, material };
-  }, [count]);
+  }, [count, mobile]);
 
-  // Sample "VM" once, then run the form-in once the intro is done.
+  // Measure the slot with a ResizeObserver (never per frame); re-sample the tagline when its size changes.
   useEffect(() => {
+    const st = g.current;
+    const slotEl = st.slotEl, secEl = st.sectionEl;
+    if (!slotEl || !secEl) return;
     let dead = false;
-    sampleMonogram("VM", g.current.fontFamily, count).then(({ positions }) => {
-      if (dead) return;
-      (geometry.getAttribute("aTarget") as THREE.BufferAttribute).set(positions);
-      geometry.getAttribute("aTarget").needsUpdate = true;
-      geometry.setDrawRange(0, Math.floor(count * q.particleScale));
-      introReady.then(() => {
-        if (!dead) gsap.to(material.uniforms.uForm, { value: 1, duration: 2.2, ease: "power2.inOut" });
+    let seq = 0;
+    let lastW = 0, lastH = 0;
+    let formed = false;
+
+    const measure = () => {
+      const sr = slotEl.getBoundingClientRect();
+      const vr = secEl.getBoundingClientRect();
+      slot.x = sr.left - vr.left; slot.y = sr.top - vr.top; slot.w = sr.width; slot.h = sr.height;
+      if (Math.abs(sr.width - lastW) < 1 && Math.abs(sr.height - lastH) < 1) return;
+      lastW = sr.width; lastH = sr.height;
+      const my = ++seq;
+      sampleTagline(site.tagline, st.fontFamily, sr.width, sr.height, mobile, count).then((pos) => {
+        if (dead || my !== seq) return;
+        (geometry.getAttribute("aTarget") as THREE.BufferAttribute).set(pos);
+        geometry.getAttribute("aTarget").needsUpdate = true;
+        geometry.setDrawRange(0, Math.floor(count * getQuality().particleScale));
+        if (!formed) {
+          formed = true;
+          introReady.then(() => { if (!dead) gsap.to(material.uniforms.uForm, { value: 1, duration: 2.2, ease: "power2.inOut" }); });
+        }
       });
-    });
-    return () => { dead = true; gsap.killTweensOf(material.uniforms.uForm); };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [geometry, material, count]);
+    };
+    const ro = new ResizeObserver(measure);
+    ro.observe(slotEl);
+    ro.observe(secEl);
+    measure();
+    return () => { dead = true; ro.disconnect(); gsap.killTweensOf(material.uniforms.uForm); };
+  }, [g, slot, geometry, material, count, mobile]);
 
   useEffect(() => {
     geometry.setDrawRange(0, Math.floor(count * q.particleScale));
@@ -147,10 +180,9 @@ function Particles({ g, mobile }: { g: React.RefObject<HeroState>; mobile: boole
     u.uTime.value = clock.elapsedTime;
     u.uPx.value = gl.getPixelRatio();
     u.uView.value.set(W, H);
-    const target = Math.min(W * (W < 768 ? 0.78 : 0.5), H * 0.62 * (W < 768 ? 1.1 : 1.45));
-    u.uScale.value = target / 760;
-    u.uCenter.value.set(W < 768 ? 0 : W * 0.2, W < 768 ? H * 0.14 : H * 0.02);
-    u.uRepel.value = Math.max(90, Math.min(W, H) * 0.16);
+    u.uScale.value = 1;
+    u.uCenter.value.set(slot.x + slot.w / 2 - W / 2, H / 2 - (slot.y + slot.h / 2));
+    u.uRepel.value = Math.max(50, slot.h * 0.9);
     const st = g.current;
     if (!st.pointer.inside) mouse.set(-1e5, -1e5);
     else {
