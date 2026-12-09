@@ -1,0 +1,182 @@
+"use client";
+/* eslint-disable react-hooks/immutability, react-hooks/purity -- R3F idiom: per-frame uniform/position mutation and one-time random buffers, deliberately outside React state. */
+import { Suspense, useEffect, useMemo } from "react";
+import { useFrame, useThree } from "@react-three/fiber";
+import { OrthographicCamera, View } from "@react-three/drei";
+import * as THREE from "three";
+import { gsap } from "@/lib/gsap";
+import { introReady } from "@/lib/intro";
+import { useQuality } from "@/lib/quality";
+
+export type HeroState = { pointer: { x: number; y: number; inside: boolean }; fontFamily: string };
+
+const VERT = /* glsl */ `
+  attribute vec2 aTarget;
+  attribute vec3 aSeed;
+  uniform float uTime, uForm, uScroll, uScale, uPx, uSize, uRepel;
+  uniform vec2 uCenter, uMouse, uView;
+  varying float vAlpha;
+  varying float vMix;
+  void main() {
+    vec2 p = aTarget * uScale + uCenter;
+    p += vec2(sin(uTime * 0.7 + aSeed.x * 6.283), cos(uTime * 0.6 + aSeed.y * 6.283)) * 1.4;
+
+    // form: scattered dust -> monogram, staggered per particle
+    float f = smoothstep(aSeed.z * 0.55, aSeed.z * 0.55 + 0.45, uForm);
+    f = 1.0 - pow(1.0 - f, 3.0);
+    vec2 scatter = (aSeed.xy - 0.5) * uView * 1.3;
+    p = mix(scatter, p, f);
+
+    // cursor repel
+    vec2 d = p - uMouse;
+    float r = length(d);
+    float push = smoothstep(uRepel, 0.0, r);
+    p += (d / max(r, 0.001)) * push * push * uRepel * 0.55;
+
+    // scroll dissolve: noise drift + fade
+    float s = uScroll;
+    vec2 drift = vec2(sin(aSeed.x * 40.0 + uTime * 0.3), cos(aSeed.y * 40.0 + uTime * 0.25));
+    p += (drift * 120.0 + (aSeed.xy - 0.5) * 520.0) * s * s + vec2(0.0, 260.0 * s * aSeed.z);
+
+    vAlpha = f * (1.0 - s) * (0.55 + 0.45 * aSeed.z);
+    vMix = aSeed.z;
+    gl_PointSize = uSize * (0.6 + aSeed.z * 0.9) * uPx * (1.0 + push * 0.6);
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 0.0, 1.0);
+  }
+`;
+const FRAG = /* glsl */ `
+  varying float vAlpha;
+  varying float vMix;
+  void main() {
+    float d = length(gl_PointCoord - 0.5);
+    float a = smoothstep(0.5, 0.05, d) * vAlpha;
+    if (a < 0.01) discard;
+    vec3 c = mix(vec3(0.93), vec3(0.62, 0.85, 1.0), vMix);
+    gl_FragColor = vec4(c, a);
+  }
+`;
+
+const MAX = 12000;
+
+async function sampleMonogram(text: string, family: string, count: number) {
+  try { await document.fonts.load(`700 300px ${family}`); } catch {}
+  const w = 760, h = 440;
+  const c = document.createElement("canvas");
+  c.width = w; c.height = h;
+  const x = c.getContext("2d", { willReadFrequently: true })!;
+  x.font = `700 400px ${family}`;
+  x.textAlign = "center"; x.textBaseline = "middle";
+  x.fillStyle = "#fff";
+  x.fillText(text, w / 2, h / 2 + 20);
+  const data = x.getImageData(0, 0, w, h).data;
+  const pts: number[] = [];
+  const step = 3;
+  for (let j = 0; j < h; j += step)
+    for (let i = 0; i < w; i += step)
+      if (data[(j * w + i) * 4 + 3] > 128) pts.push(i - w / 2, -(j - h / 2));
+  const n = pts.length / 2;
+  const out = new Float32Array(count * 2);
+  // shuffle-pick so any prefix (drawRange) still covers the whole shape evenly
+  const order = Array.from({ length: n }, (_, i) => i);
+  for (let i = n - 1; i > 0; i--) { const k = (Math.random() * (i + 1)) | 0; [order[i], order[k]] = [order[k], order[i]]; }
+  for (let i = 0; i < count; i++) {
+    const s = order[i % n];
+    const jitter = i >= n ? 2 : 0;
+    out[i * 2] = pts[s * 2] + (Math.random() - 0.5) * jitter;
+    out[i * 2 + 1] = pts[s * 2 + 1] + (Math.random() - 0.5) * jitter;
+  }
+  return { positions: out, boxH: h };
+}
+
+function Particles({ g, mobile }: { g: React.RefObject<HeroState>; mobile: boolean }) {
+  const size = useThree((s) => s.size);
+  const gl = useThree((s) => s.gl);
+  const q = useQuality();
+  const count = mobile ? 3000 : MAX;
+
+  const { geometry, material } = useMemo(() => {
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(count * 3), 3));
+    geometry.setAttribute("aTarget", new THREE.BufferAttribute(new Float32Array(count * 2), 2));
+    const seed = new Float32Array(count * 3);
+    for (let i = 0; i < seed.length; i++) seed[i] = Math.random();
+    geometry.setAttribute("aSeed", new THREE.BufferAttribute(seed, 3));
+    geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e5);
+    geometry.setDrawRange(0, 0);
+    const material = new THREE.ShaderMaterial({
+      vertexShader: VERT,
+      fragmentShader: FRAG,
+      transparent: true,
+      depthWrite: false,
+      depthTest: false,
+      blending: THREE.AdditiveBlending,
+      uniforms: {
+        uTime: { value: 0 }, uForm: { value: 0 }, uScroll: { value: 0 }, uScale: { value: 1 }, uPx: { value: 1 },
+        uSize: { value: 2.2 }, uRepel: { value: 130 }, uCenter: { value: new THREE.Vector2() },
+        uMouse: { value: new THREE.Vector2(-1e5, -1e5) }, uView: { value: new THREE.Vector2(1, 1) },
+      },
+    });
+    return { geometry, material };
+  }, [count]);
+
+  // Sample "VM" once, then run the form-in once the intro is done.
+  useEffect(() => {
+    let dead = false;
+    sampleMonogram("VM", g.current.fontFamily, count).then(({ positions }) => {
+      if (dead) return;
+      (geometry.getAttribute("aTarget") as THREE.BufferAttribute).set(positions);
+      geometry.getAttribute("aTarget").needsUpdate = true;
+      geometry.setDrawRange(0, Math.floor(count * q.particleScale));
+      introReady.then(() => {
+        if (!dead) gsap.to(material.uniforms.uForm, { value: 1, duration: 2.2, ease: "power2.inOut" });
+      });
+    });
+    return () => { dead = true; gsap.killTweensOf(material.uniforms.uForm); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [geometry, material, count]);
+
+  useEffect(() => {
+    geometry.setDrawRange(0, Math.floor(count * q.particleScale));
+  }, [q.particleScale, count, geometry]);
+
+  const mouse = useMemo(() => new THREE.Vector2(-1e5, -1e5), []);
+
+  useFrame(({ clock }, dt) => {
+    const u = material.uniforms;
+    const W = size.width, H = size.height;
+    u.uTime.value = clock.elapsedTime;
+    u.uPx.value = gl.getPixelRatio();
+    u.uView.value.set(W, H);
+    const target = Math.min(W * (W < 768 ? 0.78 : 0.5), H * 0.62 * (W < 768 ? 1.1 : 1.45));
+    u.uScale.value = target / 760;
+    u.uCenter.value.set(W < 768 ? 0 : W * 0.2, W < 768 ? H * 0.14 : H * 0.02);
+    u.uRepel.value = Math.max(90, Math.min(W, H) * 0.16);
+    const st = g.current;
+    if (!st.pointer.inside) mouse.set(-1e5, -1e5);
+    else {
+      const tx = st.pointer.x - W / 2;
+      const ty = H / 2 - st.pointer.y;
+      if (mouse.x < -1e4) mouse.set(tx, ty);
+      else {
+        const k = 1 - Math.exp(-dt * 12);
+        mouse.x += (tx - mouse.x) * k;
+        mouse.y += (ty - mouse.y) * k;
+      }
+    }
+    u.uMouse.value.copy(mouse);
+    u.uScroll.value = Math.min(Math.max(window.scrollY / (H * 0.85), 0), 1);
+  });
+
+  return <points geometry={geometry} material={material} frustumCulled={false} />;
+}
+
+export default function HeroScene({ g, mobile }: { g: React.RefObject<HeroState>; mobile: boolean }) {
+  return (
+    <View className="absolute inset-0">
+      <OrthographicCamera makeDefault position={[0, 0, 100]} near={0.1} far={1000} />
+      <Suspense fallback={null}>
+        <Particles g={g} mobile={mobile} />
+      </Suspense>
+    </View>
+  );
+}
