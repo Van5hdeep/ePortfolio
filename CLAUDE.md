@@ -33,7 +33,7 @@ There are two execution commands. Each works in this or any other session.
 - Stop where the plan or change set says to stop (e.g. hand over for UI review). Don't start new work that isn't in it.
 
 ## Content rule (until the user provides details)
-Use placeholders for all content except the name "Vanshdeep Mishra" and the tagline "Builder.Innovator". Don't invent projects, employers, bios or links. Experience shows "Coming Soon" (no internship yet).
+Use placeholders for all content except the name "Vanshdeep Mishra" (shown as a glowing pixel grid in Clash Display Medium, capitals, from CHANGE-02) and the tagline "Builder.Innovator". Don't invent projects, employers, bios or links. Experience shows "Coming Soon" (no internship yet).
 
 ## Pending from the user
 - A custom sign to replace the "VM" monogram in the nav (top-left). Don't change the nav monogram until it's provided.

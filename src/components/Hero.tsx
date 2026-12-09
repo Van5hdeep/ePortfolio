@@ -1,67 +1,75 @@
 "use client";
 import dynamic from "next/dynamic";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { site } from "@/content/site";
 import { canUseGL, useCaps } from "@/lib/caps";
 import { useViewVisibility } from "@/lib/visibility";
-import { gsap } from "@/lib/gsap";
-import { introReady } from "@/lib/intro";
-import SplitHeading from "./SplitHeading";
+import NameFallback from "./NameFallback";
 import type { HeroState } from "./HeroScene";
 
 const HeroScene = dynamic(() => import("./HeroScene"), { ssr: false });
 
 export default function Hero() {
   const caps = useCaps();
-  const gl = canUseGL(caps);
+  const [failed, setFailed] = useState(false); // the WebGL scene never came up: use the static pixel name
+  const gl = canUseGL(caps) && !failed;
   const sec = useRef<HTMLElement>(null);
   const h1 = useRef<HTMLSpanElement>(null);
   const slot = useRef<HTMLDivElement>(null);
-  const hint = useRef<HTMLParagraphElement>(null);
-  const g = useRef<HeroState>({ pointer: { x: 0, y: 0, inside: false }, fontFamily: "sans-serif", slotEl: null, sectionEl: null });
+  const lang = useRef<HTMLParagraphElement>(null);
+  const g = useRef<HeroState>({
+    pointer: { x: 0, y: 0, inside: false, cx: 0, cy: 0, touch: false },
+    fontFamily: "sans-serif", slotEl: null, sectionEl: null, h1El: null, langEl: null, pulseReq: [],
+  });
   useViewVisibility("hero", sec, gl);
 
   useEffect(() => {
-    if (h1.current) g.current.fontFamily = getComputedStyle(h1.current).fontFamily;
-    g.current.slotEl = slot.current;
-    g.current.sectionEl = sec.current;
-    const el = sec.current!;
     const st = g.current;
-    const move = (e: PointerEvent) => {
+    st.fontFamily = h1.current ? getComputedStyle(h1.current).fontFamily : st.fontFamily;
+    st.slotEl = slot.current; st.sectionEl = sec.current; st.h1El = h1.current; st.langEl = lang.current;
+    const el = sec.current!;
+    const set = (e: PointerEvent) => {
       const r = el.getBoundingClientRect();
-      st.pointer.x = e.clientX - r.left;
-      st.pointer.y = e.clientY - r.top;
+      st.pointer.x = e.clientX - r.left; st.pointer.y = e.clientY - r.top;
+      st.pointer.cx = e.clientX; st.pointer.cy = e.clientY;
+      st.pointer.touch = e.pointerType === "touch";
       st.pointer.inside = true;
     };
+    const down = (e: PointerEvent) => {
+      set(e);
+      if (e.pointerType === "touch") st.pulseReq.push({ cx: e.clientX, cy: e.clientY }); // tap = background pulse
+    };
     const leave = () => { st.pointer.inside = false; };
-    el.addEventListener("pointermove", move);
+    const up = (e: PointerEvent) => { if (e.pointerType === "touch") leave(); };
+    const onFail = () => setFailed(true);
+    el.addEventListener("pointermove", set);
+    el.addEventListener("pointerdown", down);
+    el.addEventListener("pointerup", up);
+    el.addEventListener("pointercancel", leave);
     el.addEventListener("pointerleave", leave);
-    return () => { el.removeEventListener("pointermove", move); el.removeEventListener("pointerleave", leave); };
-  }, []);
-
-  // Scroll hint fades in after the intro.
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    gsap.set(hint.current, { opacity: 0 });
-    let dead = false;
-    introReady.then(() => {
-      if (!dead) gsap.to(hint.current, { opacity: 1, duration: 1, delay: 0.6, ease: "power3.out" });
-    });
-    return () => { dead = true; };
+    window.addEventListener("hero:fallback", onFail);
+    return () => {
+      el.removeEventListener("pointermove", set);
+      el.removeEventListener("pointerdown", down);
+      el.removeEventListener("pointerup", up);
+      el.removeEventListener("pointercancel", leave);
+      el.removeEventListener("pointerleave", leave);
+      window.removeEventListener("hero:fallback", onFail);
+    };
   }, []);
 
   return (
-    <section ref={sec} aria-label="Introduction" className="relative h-[100svh] min-h-[600px] overflow-hidden">
-      {!gl && (
-        // Static hero: CSS dot pattern behind the name.
-        <div aria-hidden="true" className="absolute inset-0 dot-pattern opacity-60 [mask-image:radial-gradient(ellipse_at_30%_50%,#000,transparent_70%)]" />
-      )}
+    <section id="hero" ref={sec} aria-label="Introduction" className="relative h-[100svh] min-h-[600px] overflow-hidden">
       {gl && <HeroScene g={g} mobile={caps.mobile} />}
+      {caps.ready && !gl && <NameFallback g={g} mobile={caps.mobile} />}
       <div className="absolute inset-0 container-x flex items-center justify-center">
         <div className="w-fit text-center">
-          <SplitHeading as="h1" afterIntro className="font-display text-[clamp(2.4rem,7.2vw,7rem)] leading-[1] font-light uppercase tracking-normal text-center">
+          {/* Quiet label for the language the pixel name currently shows (decorative) */}
+          <p ref={lang} data-intro-hide aria-hidden="true" className="label h-4 mb-5 text-center" />
+          {/* The real name: invisible but kept in layout. The pixel name is drawn exactly over it. */}
+          <h1 className="font-display text-[clamp(2.2rem,6.6vw,7rem)] leading-[1] font-medium uppercase tracking-normal text-center text-transparent">
             <span ref={h1} data-hero-name>{site.name}</span>
-          </SplitHeading>
+          </h1>
           {/* Tagline slot: the particles form the tagline here. Real text stays for assistive tech. */}
           <div ref={slot} className="relative mt-4 h-[5.5rem] md:h-[clamp(3.5rem,7vw,6.5rem)] w-full">
             {caps.ready && !gl ? (
@@ -72,7 +80,7 @@ export default function Hero() {
           </div>
         </div>
       </div>
-      <p ref={hint} className="label hidden sm:flex items-center gap-3 absolute right-[clamp(1.25rem,4vw,4rem)] bottom-14 md:bottom-16" aria-hidden="true">
+      <p data-intro-hide className="label hidden sm:flex items-center gap-3 absolute right-[clamp(1.25rem,4vw,4rem)] bottom-14 md:bottom-16" aria-hidden="true">
         Scroll <span className="inline-block h-px w-10 bg-muted" />
       </p>
     </section>

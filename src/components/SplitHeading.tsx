@@ -1,12 +1,11 @@
 "use client";
 import { useRef } from "react";
 import { gsap, SplitText, useGSAP } from "@/lib/gsap";
-import { introPlayed, introReady } from "@/lib/intro";
 
-type Props = { children: React.ReactNode; as?: "h1" | "h2" | "h3" | "p"; className?: string; delay?: number; trigger?: boolean; afterIntro?: boolean };
+type Props = { children: React.ReactNode; as?: "h1" | "h2" | "h3" | "p"; className?: string; delay?: number; trigger?: boolean };
 
 /** Line-by-line masked reveal. Real HTML text stays in the DOM. */
-export default function SplitHeading({ children, as: Tag = "h2", className, delay = 0, trigger = true, afterIntro = false }: Props) {
+export default function SplitHeading({ children, as: Tag = "h2", className, delay = 0, trigger = true }: Props) {
   const ref = useRef<HTMLElement>(null);
 
   useGSAP(
@@ -16,10 +15,8 @@ export default function SplitHeading({ children, as: Tag = "h2", className, dela
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         let split: SplitText | undefined;
-        Promise.all([document.fonts.ready, afterIntro ? introReady : Promise.resolve()]).then(() => {
+        document.fonts.ready.then(() => {
           if (!ref.current) return;
-          // The dot intro already placed this text exactly: no second animation.
-          if (afterIntro && introPlayed()) return;
           split = SplitText.create(el, {
             type: "lines",
             mask: "lines",

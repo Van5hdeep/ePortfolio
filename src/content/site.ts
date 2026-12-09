@@ -1,7 +1,13 @@
+import nameScriptsJson from "./name-scripts.json";
+
+export type NameScript = { id: string; label: string; text: string; font: null | { google: string; file: string; family: string }; rtl?: boolean };
+
 // Placeholder content except the name.
 export const site = {
   name: "Vanshdeep Mishra",
   monogram: "VM",
+  // The hero pixel name cycles through these (edit src/content/name-scripts.json; double-check spellings with native speakers).
+  nameScripts: nameScriptsJson as NameScript[],
   tagline: "Builder.Innovator",
   email: "email@example.com",
   footerLine: "Let's build something",

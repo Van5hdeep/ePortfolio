@@ -7,6 +7,7 @@ import SmoothScroll from "@/components/SmoothScroll";
 import Grain from "@/components/Grain";
 import Cursor from "@/components/Cursor";
 import Intro from "@/components/Intro";
+import Backdrop from "@/components/Backdrop";
 import Nav from "@/components/Nav";
 import CanvasHost from "@/components/CanvasHost";
 import ZoomOverlay from "@/components/ZoomOverlay";
@@ -36,6 +37,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${display.variable} ${text.variable}`}>
       <body>
+        <Backdrop />
         <Boot />
         <SmoothScroll />
         <CanvasHost />

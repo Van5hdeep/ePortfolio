@@ -15,7 +15,7 @@
 ### PLAN-001 — Portfolio v1: dark cinematic build with placeholders
 - **Created:** 2026-12-09 (Opus). Amended same day, before execution: smoothness rules (section 7), fonts already in place, `.gitignore` merge.
 - **Status:** Executed 2026-12-09 (Sonnet 5.5) — awaiting UI review
-- **Change sets:** CHANGE-01 (Executed 2026-12-09). See "Changes to PLAN-001" at the end of this plan.
+- **Change sets:** CHANGE-01 (Executed 2026-12-09), CHANGE-02 (Executed 2026-12-09). See "Changes to PLAN-001" at the end of this plan.
 - **Goal:** Build the first working version of the portfolio with real structure, motion and effects, but **placeholder content only** (except the name "Vanshdeep Mishra"). Stop after the build so the user can review the UI before any real content is added.
 
 #### 1. Creative direction (decided)
@@ -237,6 +237,129 @@ Executed 2026-12-09 (Sonnet 5.5). All of A–D done; build and lint pass; galler
 - **C.** Tagline is `Builder.Innovator` (slot under the h1; `w-fit` wrapper so it matches the name's width). Particles sample the tagline at weight 500, left-aligned and tracked out to fill the slot, re-sampled by a `ResizeObserver` (never per frame). Mobile uses two lines ("Builder." / "Innovator", slot `5.5rem`). The "VM" particle shape is gone from the hero. `?gl=off` shows the tagline as visible light muted text; with particles it is `sr-only`. Particle point size raised to 1.9 desktop / 2.3 mobile for crisper letters.
 - **D.** `site.experience` is `[]`; Experience shows a "Coming Soon" pill with a pulsing accent dot (opacity/scale only). The timeline code path returns automatically when entries are added.
 - **Not verified:** the live ~8 s intro motion end-to-end in the pane (hidden pane stalls rAF), and the pixel-level before/after screenshot pair at 1440×900 / 375×812. Desktop was checked at the pane's 1024×768 and mobile at 375×812; the numeric handover measurement above is the evidence. Please watch the intro once in Chrome (clear `sessionStorage` or use a new tab).
+
+##### PLAN-001 / CHANGE-02: name as a living pixel grid (Clash Display Medium, capitals) that morphs between languages, "ambient light field" background
+- **Created:** 2026-12-09 (Opus), from the user's review after CHANGE-01 (hero name and tagline are now centred, commit `a2ab92a`). Revised the same day before execution: the name no longer resolves into solid text; it stays a glowing, twinkling pixel grid with hover shine (section A). Font changed from Pencerio to Clash Display Medium in capitals (script looked out of place as pixels). Added section C: the pixel name cycles through 7 languages, morphing between them.
+- **Status:** Executed 2026-12-09 (Sonnet 5.5)
+- **Scope:** only A, B and C below. Everything else stays as it is and must still work: tagline particles, gallery, zoom, Coming Soon, About, Contact, case studies, smoothness rules, safety nets.
+- **Do NOT touch:** the "VM" monogram in the nav (custom sign still pending from the user). The footer © line and page `<title>` keep their current font.
+
+**A. Name: a living pixel grid in Clash Display Medium, capitals (no reveal into solid text)**
+The name is never shown as solid text. The dots that form it in the intro **stay as the name**: a grid of small glowing square pixels spelling **"VANSHDEEP MISHRA"**, which twinkle on and off like an LED sign and shine and lift when hovered. Preview of the look (option A): `docs/previews/pixel-font-options.png`.
+
+*Font (the user dropped Pencerio because script looks out of place as pixels; Opus picked option A from `docs/previews/pixel-font-options.png`)*
+- **Clash Display, weight 500 (Medium), all capitals.** Already in the project (`public/fonts/ClashDisplay-Variable.woff2`, `--font-display`); nothing to download. Straight, even strokes map cleanly onto a pixel grid, so it reads like an LED/billboard sign and matches the tagline.
+- Do **not** add Pencerio (it has been removed from `public/fonts`). CHANGE-01's capitals rule for the name stays.
+- "A little bold" = Medium weight gives letter strokes ≈ 3 pixels wide at the chosen pixel step. If strokes come out under 2 pixels at some size, use weight 600 instead (never thicken with a stroke).
+
+*The real `<h1>` stays for layout, SEO and screen readers*
+- Hero `<h1>`: `font-display`, weight 500, `uppercase`, `tracking-normal`, centred as now, sized so the name sits on **one line on desktop** at ≈ 65–75% of the viewport width (2 lines on mobile).
+- Make its text **invisible but kept in layout** (`color: transparent`), so the centring, size and line breaks still come from the DOM. The pixel name is drawn exactly over it, using the existing `Range` line measuring from CHANGE-01 (`rect.left`, baseline = `rect.top + fontBoundingBoxAscent`).
+- No SplitText reveal on the name any more (the pixels are the reveal).
+
+*Rendering: one GPU draw call in the hero's WebGL view (best for smoothness)*
+- New `NamePixels` component inside `HeroScene.tsx`'s existing `View` (same orthographic, pixel-unit camera; no new canvas). One `THREE.Points` with a `ShaderMaterial`; the fragment shader draws each point as a **soft rounded square** (corner radius ≈ 30%) with a faint glow halo, so it reads as a pixel, not a round dot. Colour: off-white `#EDEDED` core mixing toward ice blue `#9FD8FF` when bright.
+- **Pixel grid:** draw the measured name with `fillText` (weight 500) on an offscreen canvas and sample it on a strict grid with step ≈ `round(fontSize / 21)` px (≈ 6 px at 128 px type; min 3). A pixel is "on" when its cell is mostly covered (sample the cell centre, alpha > 50%). Point size ≈ 0.75 × step, so pixels have small gaps like a real matrix. Expect ≈ 2–4k pixels desktop, fewer on mobile; cap at 6k.
+- Per-pixel attributes, set once: `aTarget` (grid position), `aStart` (random scattered start), `aSeed` (vec3 random: twinkle phase, twinkle speed, base brightness).
+- **Formation (this is the intro):** uniform `uForm` 0 → 1. Each pixel moves from `aStart` to `aTarget` with a per-pixel staggered window (as in the current intro), `power2.inOut`. No final "fill to solid" step.
+- **Twinkle (always on, the "on-and-off glow"):** brightness = `base (0.55–0.9 from aSeed)` × a slow flicker: `smoothstep` on `sin(uTime × speed + phase)` so each pixel dims to ≈ 25% for a moment and comes back, at its own rhythm (speeds 0.3–1.2 Hz). About 3–5% of pixels are "off" at any instant, so the name shimmers but is always fully readable. A faint diagonal **shine sweep** crosses the name every ≈ 8 s, and the background **signal pulse** from section B also brightens name pixels as its ring passes over them.
+- **Hover (desktop):** pixels within ≈ 110 px of the cursor (lagged mouse uniform, eased) **shine** (brightness → 1.0, tint ice blue, halo grows), **scale up ≈ 1.5×**, and **lift**: rise ≈ 6 px and bob gently (small `sin(uTime × 2 + phase)` float), strongest at the cursor and fading out with distance. When the cursor leaves, a `uHover` uniform eases back to 0 over ≈ 0.6 s so pixels settle softly. The name never scatters (that is the tagline's job), so it stays readable while hovered.
+- **Mobile:** touching or dragging across the name does the same shine/lift at the touch point; a tap also fires a background pulse (section B).
+
+*Intro flow (replaces the 2D-canvas intro and its hand-over)*
+- Because the intro pixels and the final name are the same pixels, there is **no hand-over and nothing can jump**.
+- `Intro.tsx` becomes a **curtain**: on the first visit per session, everything in the hero except the name pixels (nav, tagline, scroll hint, backdrop glows) starts hidden. Keep the black screen until the hero scene is ready (fonts + WebGL), max ≈ 1.5 s.
+- `INTRO_TIMING` (keep the constant, retune): 0 → 1.2 s scattered pixels fade in and twinkle; 1.2 → 5.2 s they drift slowly into the name; 5.2 → 6.2 s hold with the twinkle and one shine sweep; 6.2 → 7.2 s nav, tagline particles, scroll hint and backdrop fade in. ≈ 7 s total.
+- **Skip** (button, any key, click) jumps `uForm` to 1 and fades the rest in over 0.3 s. Once per session (`sessionStorage`), as now. Later visits in the session: the name forms quickly (≈ 1.5 s), no curtain.
+- Remove the 2D-canvas dot drawing, the solid-text step and the `introPlayed()` reveal skip that only existed for the old hand-over (keep `introReady` / `markIntroDone()`: the tagline still waits for it).
+
+*Fallbacks*
+- **No WebGL / low tier (`?gl=off`):** draw the same pixel name once on a small 2D `<canvas>` over the h1 (static: no twinkle, no hover), using the same sampling code. The curtain is skipped.
+- **Reduced motion:** name appears already formed; very slow, low-contrast twinkle (or none); hover shines without lift or bob.
+
+*Also*
+- Tagline particles stay Clash Display weight 500, as now. If `Hero.tsx` reads the particle font from the h1's computed style, make sure it still gets Clash Display after the h1 changes (it should, since the h1 stays `font-display`).
+- **Check:** at 1440×900 and 375×812 the pixel name is legible, sits exactly where the (transparent) h1 is, twinkles without ever becoming hard to read, and hover shine + lift works and settles back. Text selection / screen readers still get "Vanshdeep Mishra" from the h1.
+
+**B. Background: "ambient light field"**
+Goal: the black stops feeling flat, without the background becoming the main act. Same "points of light" motif as the intro and tagline.
+
+| Layer | What you see | Where | How |
+|---|---|---|---|
+| 1. Dot grid | A faint grid of tiny dots, **slightly larger than first proposed: 28px spacing, dot radius ≈ 1.6px**, ≈ 5–6% white | Whole site, fixed behind content | CSS `radial-gradient` pattern on a fixed layer (static) |
+| 2. Drifting glow | Two very large, very soft glows: ice blue `#9FD8FF` at ≈ 6% and deep indigo `≈ #3A3F8F` at ≈ 8%, drifting slowly on 45 s and 60 s loops | Whole site | Two fixed elements with `radial-gradient` backgrounds, animated with CSS `transform` keyframes only. **No `filter: blur`** |
+| 3. Cursor light | Dots within ≈ 220px of the cursor brighten (to ≈ 25%) and tint ice blue, following with a slight lag | Hero only | Full-hero plane with a `ShaderMaterial` inside the existing hero `View`, drawn behind the particles (lower `renderOrder`) |
+| 4. Signal pulse | Every 10–12 s a faint ring expands from a random point in the hero, lighting dots as it passes (≈ 2.5 s). One pulse fires from the tagline's centre the moment "Builder.Innovator" finishes forming | Hero only | Same shader: uniforms `uPulseOrigin`, `uPulseStart` |
+
+Plus a soft **vignette** (darker edges, part of the fixed CSS layer). The existing film grain stays on top and also hides gradient banding.
+
+- **New component `src/components/Backdrop.tsx`:** fixed, full-viewport, `pointer-events: none`, `aria-hidden`, placed **below** the WebGL canvas (canvas is `zIndex: 0`; backdrop goes under it, e.g. `z-index: -1` with the body background on `html`) and below all content. Contains layer 1, layer 2 and the vignette. Rendered on every route.
+- **Shader grid must line up with the CSS grid.** Both are fixed to the viewport. In the shader, convert to CSS pixels from the top-left: `vec2 css = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y) / uDpr;` with the dot at the centre of each 28px cell (`mod(css, 28.0) - 14.0`), matching CSS `background-size: 28px 28px` with the dot centred in the tile. The shader only adds light on top (additive); it does not redraw the base dots at full strength, so no doubled dots.
+- Shader inputs: `uTime`, `uMouse` (lagged, from the existing hero pointer ref), `uRes`, `uDpr`, `uPulseOrigin`, `uPulseStart`, `uIntensity`. Simple maths only (no fbm or noise loops). Fade the hero effects out with the same scroll progress the particles use for their dissolve.
+- **Strength by section** (change the backdrop layer's `opacity` with ScrollTrigger; opacity only, short tweens):
+  - Hero: 100%.
+  - Work gallery: ≈ 40% (cards are the focus).
+  - Experience, About, Contact: ≈ 60%.
+  - `/work/[slug]` case studies: ≈ 40%, no hero effects.
+- **Mobile:** no cursor light. Instead, **tapping the hero fires a pulse from the tap point**.
+- **Reduced motion:** static grid and static glows (no drift), no pulses, cursor light without lag.
+- **No WebGL / low tier:** layers 1 and 2 still show (pure CSS), so the background is never flat black.
+- **Canvas pausing must keep working:** layers 3–4 live inside the hero view, so the canvas still pauses when the hero and gallery are both off screen. Layers 1–2 are CSS and need no frames.
+- Follow section 7 (smoothness rules): one loop, no React state in animation paths, transform/opacity only, no blur filters.
+
+**C. Name cycles through languages, pixels realigning between them**
+After the intro, the pixel name (section A) cycles through the name written in other languages and scripts. Each switch is a **morph**: the same pixels fly from the old letters into the new ones. Nothing fades or swaps statically. Everything from A (twinkle, shine sweep, hover shine + lift, background pulse) applies to every language.
+
+*Names (put them in `site.ts` as an editable list `nameScripts`; the user should double-check spellings with native speakers, since names can be transliterated in more than one way)*
+
+| # | Language | Text | Font for sampling |
+|---|---|---|---|
+| 1 | English | VANSHDEEP MISHRA | Clash Display 500 (already in project) |
+| 2 | Hindi | वंशदीप मिश्रा | Noto Sans Devanagari 500 |
+| 3 | Chinese | 万什迪普·米什拉 | Noto Sans SC 500 |
+| 4 | Arabic | فانشديب ميشرا | Noto Kufi Arabic 500 (geometric Kufi suits a pixel grid) |
+| 5 | Russian | ВАНШДИП МИШРА | Clash Display if it has Cyrillic, otherwise Manrope 500 |
+| 6 | Japanese | ヴァンシュディープ・ミシュラ | Noto Sans JP 500 |
+| 7 | Punjabi | ਵੰਸ਼ਦੀਪ ਮਿਸ਼ਰਾ | Noto Sans Gurmukhi 500 |
+
+*Fonts (small, self-hosted, never blocking)*
+- All extra fonts are free (Google Fonts, OFL). Don't load whole CJK fonts. Write `scripts/fetch-name-fonts.mjs` that requests each family from the Google Fonts CSS API with the `text=` parameter (only the glyphs in that name, weight 500), downloads the resulting `woff2` subsets into `public/fonts/names/`, and is run once; commit the files. Keep each font's OFL licence next to them.
+- At runtime, load them with the `FontFace` API **after the intro finishes** (idle time), never before first paint. If a font fails to load, skip that language.
+
+*Layout of each language*
+- All languages use the **same pixel step** as English (A), on the same grid origin, so they look like one sign changing its message.
+- Each name is drawn centred on the English name's box (the transparent h1): same vertical centre, scaled down if it would be wider than the English box (desktop one line; on mobile allow a break at the space). CJK text at ≈ 0.9× font size so its visual weight matches. Arabic is drawn with `ctx.direction = "rtl"` so letters join correctly.
+- Sample every language once, in idle time after the intro, into `Float32Array`s of grid positions (cap 6k pixels each). Re-sample on resize (debounced), as for English.
+
+*The morph (pixel realignment)*
+- One fixed pool of points sized to the **largest** language. Attributes `aFrom` and `aTo` (positions), plus `aFade` (0/1 for pixels unused in the current or next name). Uniform `uMorph` 0 → 1 per transition.
+- **Matching old pixels to new pixels:** sort both position lists left to right (by x, then y) and map index *i* of the old list to index `round(i × newCount / oldCount)` of the new one, so pixels travel mostly sideways and the change sweeps across the name. If the new name has more pixels, the extra ones start at the position of their nearest old pixel and split off. If it has fewer, the leftovers fly to a nearby new pixel and fade out on arrival.
+- **Motion:** each pixel has its own start delay based on its x position (≈ 0–0.5 s, left to right), travels on a slight arc (lifts ≈ 10–20 px at mid-flight, offset by its seed), and **brightens and tints ice blue while moving**, then settles back into the twinkle. Whole transition ≈ 1.6 s, `power2.inOut`.
+- Write `aFrom`/`aTo` once at the start of each transition (one small buffer upload). All per-frame motion stays in the vertex shader. No React state.
+
+*Cycle*
+- English holds ≈ 6 s after the intro, each other language ≈ 3.5 s, then back to English, and so on (order as in the table). Timings in one `NAME_CYCLE` constant.
+- A small, quiet language label (e.g. "हिन्दी", "中文", using the `label` style, muted) sits just above the name and cross-fades with each switch, so visitors understand what they're seeing.
+- **Pause** the cycle while the cursor or a finger is on the name (hover keeps working on the current language), when the hero is off screen or the tab is hidden, and resume where it left off.
+- The `<h1>` always stays "Vanshdeep Mishra" for SEO and screen readers; the cycling pixels are decorative (`aria-hidden`).
+- **Reduced motion:** no cycling, English only. **No WebGL:** English static pixel name only.
+
+**Steps**
+1. A: transparent h1 (Clash Display 500, capitals) kept for layout.
+2. A: `NamePixels` (sampling, pixel shader, formation, twinkle, shine sweep, hover shine + lift, mobile touch), then the new curtain intro and skip; remove the old 2D intro drawing. Then the 2D-canvas fallback.
+3. B: `Backdrop.tsx` (layers 1–2, vignette, section strength).
+4. B: hero shader (layers 3–4, mobile tap pulse), aligned with the CSS grid; the pulse also brightens name pixels.
+4b. C: fetch name font subsets, sample all languages, morph + cycle + language label, pause rules.
+5. Verify: `npm run build` and lint pass; browser pane at 1440×900 (or the pane's desktop size) and 375×812: intro forms the pixel name with no jump, name legible and twinkling, the name cycles through all 7 languages with pixels flying between them (no static swaps; every script legible, Arabic joined correctly), cycle pauses on hover, hover shine/lift works, tagline still Clash particles, background visible but quiet in hero / gallery / About, shader dots line up with CSS dots at the hero's edges, `?gl=off` shows the static pixel name and layers 1–2, gallery + zoom still work, console clean. Re-run the section 7 performance check and confirm the canvas still pauses once the hero and gallery are off screen.
+6. Commit ("CHANGE-02: …"), set this change's Status to `Executed YYYY-MM-DD (model)`, update the plan's `Change sets:` line, fill in Execution notes, then stop and ask the user to review. The nav sign is still pending.
+
+**Execution notes (CHANGE-02)**
+- Built all three parts: pixel name (NamePixels), curtain intro (Intro.tsx; old 2D-canvas drawing removed), ambient backdrop (Backdrop.tsx + HeroLight cursor/pulse), and the 7-language morph (en, hi, zh, ar, ru, ja, pa). Name fonts are subset woff2 files in public/fonts/names/.
+- Deviation: reduced-motion and no-WebGL use the static 2D pixel name (NameFallback) rather than a slow twinkle.
+- Deviation: Russian uses Manrope (Clash Display Cyrillic coverage not verified).
+- Deviation: removed the body background so the fixed backdrop (z-index -1) shows; html background still provides the base colour.
+- Verified at 503px and 1280px widths: intro frozen mid-formation and fully formed, hover lift, Hindi/Arabic/Japanese/English morph, ?gl=off fallback, no console errors after the edit, lint and production build clean. Not verified: a true 60fps (the in-app browser caps rAF), a 375px mobile pass, Chinese/Russian/Punjabi visually.
+- Nav sign still pending from the user.
 
 ---
 

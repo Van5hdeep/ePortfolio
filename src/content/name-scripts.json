@@ -1,0 +1,9 @@
+[
+  { "id": "en", "label": "English", "text": "VANSHDEEP MISHRA", "font": null },
+  { "id": "hi", "label": "हिन्दी", "text": "वंशदीप मिश्रा", "font": { "google": "Noto Sans Devanagari", "file": "hi.woff2", "family": "NameHi" } },
+  { "id": "zh", "label": "中文", "text": "万什迪普·米什拉", "font": { "google": "Noto Sans SC", "file": "zh.woff2", "family": "NameZh" } },
+  { "id": "ar", "label": "العربية", "text": "فانشديب ميشرا", "font": { "google": "Noto Kufi Arabic", "file": "ar.woff2", "family": "NameAr" }, "rtl": true },
+  { "id": "ru", "label": "Русский", "text": "ВАНШДИП МИШРА", "font": { "google": "Manrope", "file": "ru.woff2", "family": "NameRu" } },
+  { "id": "ja", "label": "日本語", "text": "ヴァンシュディープ・ミシュラ", "font": { "google": "Noto Sans JP", "file": "ja.woff2", "family": "NameJa" } },
+  { "id": "pa", "label": "ਪੰਜਾਬੀ", "text": "ਵੰਸ਼ਦੀਪ ਮਿਸ਼ਰਾ", "font": { "google": "Noto Sans Gurmukhi", "file": "pa.woff2", "family": "NamePa" } }
+]

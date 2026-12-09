@@ -30,7 +30,8 @@ export default function Nav() {
   return (
     <>
       <header
-        className={`fixed inset-x-0 top-0 z-50 flex items-center justify-between container-x py-5 border-b transition-colors duration-500 ${
+        data-intro-hide
+        className={`fixed inset-x-0 top-0 z-50 flex items-center justify-between container-x py-5 border-b ${
           scrolled ? "border-line bg-bg/90" : "border-transparent"
         }`}
       >

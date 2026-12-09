@@ -28,7 +28,7 @@ html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-stopped { overflow: hidden; }
 
 body {
-  background: var(--bg);
+  /* no body background: the ambient backdrop (z-index -1) paints on top of the html background */
   color: var(--fg);
   font-family: var(--font-text), ui-sans-serif, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -147,3 +147,31 @@ body {
 .soon-dot { animation: soon 2.4s ease-in-out infinite; }
 @keyframes soon { 0%, 100% { opacity: 0.35; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.15); } }
 @media (prefers-reduced-motion: reduce) { .soon-dot { animation: none; } }
+
+/* ---------- Ambient light field (CHANGE-02) ---------- */
+.backdrop { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.backdrop-grid {
+  position: absolute; inset: 0;
+  /* 28px cells, dot (r ~1.6px, ~5.5% white) centred in each cell: the hero shader uses the same grid */
+  background-image: radial-gradient(circle at center, rgba(255, 255, 255, 0.055) 1.6px, transparent 2px);
+  background-size: 28px 28px;
+}
+.backdrop-glow { position: absolute; width: 90vmax; height: 90vmax; border-radius: 50%; will-change: transform; }
+.backdrop-glow-a {
+  top: -30vmax; left: -25vmax;
+  background: radial-gradient(circle, rgba(159, 216, 255, 0.06), transparent 65%);
+  animation: drift-a 45s ease-in-out infinite alternate;
+}
+.backdrop-glow-b {
+  bottom: -35vmax; right: -30vmax;
+  background: radial-gradient(circle, rgba(58, 63, 143, 0.08), transparent 65%);
+  animation: drift-b 60s ease-in-out infinite alternate;
+}
+@keyframes drift-a { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(22vw, 14vh, 0); } }
+@keyframes drift-b { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-20vw, -12vh, 0); } }
+.backdrop-vignette { position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.55) 100%); }
+@media (prefers-reduced-motion: reduce) { .backdrop-glow { animation: none; } }
+
+/* Intro curtain: everything except the name pixels starts hidden, then fades in */
+html [data-intro-hide] { transition-property: opacity, background-color, border-color; transition-duration: var(--intro-fade, 1s); transition-timing-function: ease; }
+html.intro-hide [data-intro-hide] { opacity: 0; }
