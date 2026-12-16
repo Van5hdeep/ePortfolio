@@ -3,7 +3,7 @@ import { useSyncExternalStore } from "react";
 
 // Adaptive quality, driven by drei <PerformanceMonitor>. Discrete changes only.
 export type Quality = { dpr: number; particleScale: number };
-let state: Quality = { dpr: 1.75, particleScale: 1 };
+let state: Quality = { dpr: 1.5, particleScale: 1 };
 const subs = new Set<() => void>();
 const emit = () => subs.forEach((s) => s());
 
@@ -19,7 +19,7 @@ export function degrade() {
 }
 export function improve() {
   if (state.particleScale < 1) setQuality({ particleScale: Math.min(1, state.particleScale + 0.3) });
-  else if (state.dpr < 1.75) setQuality({ dpr: 1.75 });
+  else if (state.dpr < 1.5) setQuality({ dpr: 1.5 });
 }
 export function useQuality() {
   return useSyncExternalStore((cb) => { subs.add(cb); return () => subs.delete(cb); }, () => state, () => state);
