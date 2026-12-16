@@ -36,7 +36,7 @@ There are two execution commands. Each works in this or any other session.
 Real content is in `src/content/site.ts` and `src/content/projects.ts` (from CHANGE-03): About, skills, 4 projects (Refile, Taskr, WEST, Bolo, all built solo), education, achievements, contact and socials. Only use details the user gave or that come from their repos. Don't invent projects, employers, scores, bios or links. Experience shows "Coming Soon" (no internship yet).
 
 ## Pending from the user
-- A custom sign to replace the "VM" monogram in the nav (top-left). Don't change the nav monogram until it's provided.
+- A custom sign to replace the "VM" monogram in the nav (top-left). Don't change the nav monogram until it's provided. The browser tab icon (`src/app/favicon.ico`, `icon.png`, `apple-icon.png`) also shows "VM" in Clash Display; replace it with the sign at the same time.
 - A photo for the About portrait (still a placeholder).
 - The India Runs on Voice finalist certificate (the card says "Certificate coming soon").
 - Bolo's live link (bolo-sandy.vercel.app returned 404 on 2026-12-17, so Bolo shows only a Code button).
