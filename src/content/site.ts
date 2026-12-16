@@ -55,7 +55,7 @@ export const site = {
       result: "Year 2, Semester 3 (ongoing)",
     },
     {
-      school: "Kothari International School, Noida",
+      school: "Kothari International School, Sector 50, Noida",
       course: "Class XII",
       years: "2024",
       result: "72%",

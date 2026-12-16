@@ -16,8 +16,6 @@ export type Project = {
   cover: string;
   slides: { src: string; alt: string }[];
   links: { live?: string; repo: string };
-  /** Shown instead of a Live button when the project has no live site. */
-  liveNote?: string;
   order: number;
 };
 

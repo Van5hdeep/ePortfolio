@@ -406,6 +406,7 @@ After the intro, the pixel name (section A) cycles through the name written in o
 - Gallery tiling uses `galleryIndex()` in `projects.ts` (`mod(i + 2j, n)` for 4 projects) so touching cards never repeat. Old `public/placeholders/` and `scripts/make-placeholders.mjs` removed.
 - Verified: lint and production build clean; browser pane at 1440×900 and 375×812: gallery (no touching repeats, hover label matches, click zooms into the case study), list view, `?gl=off` static grid, all 4 case studies, slideshow autoplay/arrows, certificate viewer opens and closes on Escape, footer links, no sideways scroll at 375 (fixed an overflow in the Achievements cards), console clean on a fresh load. Only "Portrait placeholder" remains (photo pending).
 - Still pending from the user: photo, India Runs on Voice certificate, Discord user ID (optional), nav sign, Bolo live link.
+- Follow-up fixes (second commit): the gallery → case study zoom now dims the cover in step with the expand (ZoomOverlay), so light screenshots no longer flash bright before the dimmed header; Bolo's slideshow address bar reads "Bolo demo" instead of the GitHub URL; both Kothari rows use the same school name. Live links re-checked: Refile, Taskr, WEST return 200; Bolo still 404. Icons tree-shake (unused simple-icons are not in the bundle).
 
 ---
 

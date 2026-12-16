@@ -38,6 +38,7 @@ export default function BrowserSlideshow({ slides, url, label, interval = 4500 }
   }, [many, paused, visible, reduced, interval, go]);
 
   const host = url.replace(/^https?:\/\//, "").replace(/\/$/, "");
+  const secure = /^https?:\/\//.test(url);
   const arrow = "absolute top-1/2 -translate-y-1/2 grid size-10 place-items-center rounded-full border border-white/15 bg-black/55 text-fg opacity-0 transition-opacity duration-300 group-hover:opacity-100 focus-visible:opacity-100 hover:bg-black/75";
 
   return (
@@ -66,9 +67,11 @@ export default function BrowserSlideshow({ slides, url, label, interval = 4500 }
             <span className="size-3 rounded-full bg-[#28c840]" />
           </div>
           <div className="absolute left-1/2 top-1/2 flex max-w-[60%] -translate-x-1/2 -translate-y-1/2 items-center gap-1.5 truncate rounded-md bg-white/[0.06] px-3 py-1 text-xs text-muted">
-            <svg viewBox="0 0 24 24" className="size-3 shrink-0" fill="currentColor" aria-hidden="true">
-              <path d="M17 9V7A5 5 0 0 0 7 7v2a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2zM9 7a3 3 0 0 1 6 0v2H9z" />
-            </svg>
+            {secure && (
+              <svg viewBox="0 0 24 24" className="size-3 shrink-0" fill="currentColor" aria-hidden="true">
+                <path d="M17 9V7A5 5 0 0 0 7 7v2a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2zM9 7a3 3 0 0 1 6 0v2H9z" />
+              </svg>
+            )}
             <span className="truncate">{host}</span>
           </div>
           {many && (

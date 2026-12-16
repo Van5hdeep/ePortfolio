@@ -12,6 +12,7 @@ import { getLenis } from "@/lib/lenis";
 export default function ZoomOverlay() {
   const wrap = useRef<HTMLDivElement>(null);
   const img = useRef<HTMLImageElement>(null);
+  const dim = useRef<HTMLDivElement>(null);
   const router = useRouter();
   const pathname = usePathname();
   const active = useRef(false);
@@ -31,6 +32,8 @@ export default function ZoomOverlay() {
       const vw = window.innerWidth;
       const vh = window.innerHeight;
       const s = Math.max(vw / r.rect.w, vh / r.rect.h);
+      // Dim in step with the expand so it lands at the case study header's darkness (no bright flash).
+      gsap.fromTo(dim.current, { opacity: 0 }, { opacity: 0.72, duration: 0.9, ease: "power2.in" });
       gsap.to(i, {
         scale: s,
         x: (vw - r.rect.w * s) / 2,
@@ -69,6 +72,7 @@ export default function ZoomOverlay() {
     <div ref={wrap} aria-hidden="true" className="fixed inset-0 z-[80] pointer-events-none overflow-hidden" style={{ visibility: "hidden", opacity: 0 }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img ref={img} alt="" className="absolute left-0 top-0 max-w-none object-cover" />
+      <div ref={dim} className="absolute inset-0 bg-bg opacity-0" />
     </div>
   );
 }

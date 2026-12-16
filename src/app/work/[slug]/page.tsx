@@ -79,7 +79,7 @@ export default async function CaseStudy({ params }: PageProps<"/work/[slug]">) {
         <section aria-label="Screens" className="py-16 border-t border-line">
           <h2 className="label mb-10">Screens</h2>
           <div className="mx-auto max-w-5xl">
-            <BrowserSlideshow slides={project.slides} url={project.links.live ?? project.links.repo} label={`${project.title} screenshots`} />
+            <BrowserSlideshow slides={project.slides} url={project.links.live ?? `${project.title} demo`} label={`${project.title} screenshots`} />
           </div>
         </section>
 
