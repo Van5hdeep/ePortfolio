@@ -12,8 +12,7 @@ export type Project = {
   process: { title: string; body: string }[];
   outcome: string;
   stack: TechId[];
-  /** Cover = first slide. Every image is 1600×1000 (8:5); the cover is also a WebGL texture in the gallery. */
-  cover: string;
+  /** Screenshots, shown only in the case study's Screens slideshow. 1600×1000 (8:5) WebP. */
   slides: { src: string; alt: string }[];
   links: { live?: string; repo: string };
   order: number;
@@ -50,7 +49,6 @@ export const projects: Project[] = [
     outcome:
       "Live with 24 templates and PDF, DOCX and TXT export. A full audit in November 2026 found 34 issues across UI, security and docs. All of them were fixed, with a regression test for every security fix.",
     stack: ["react", "vite", "tailwind", "node", "express", "firebase", "groq", "vitest", "vercel"],
-    cover: "/projects/refile/cover.webp",
     slides: shots("refile", [
       "The Refile editor with NIMBUS, the resume page and the format panel",
       "Job tailoring with a match score and missing keywords",
@@ -87,7 +85,6 @@ export const projects: Project[] = [
     outcome:
       "Live, with one-click guest sign-in and a Ctrl+K command palette. Row-level security means each user can only read their own data.",
     stack: ["react", "vite", "tailwind", "supabase", "postgres", "reactflow", "excalidraw", "tiptap", "vitest"],
-    cover: "/projects/taskr/cover.webp",
     slides: shots("taskr", [
       "The Taskr landing page",
       "The sticker board with red, blue and green stickers",
@@ -125,7 +122,6 @@ export const projects: Project[] = [
     outcome:
       "Live with 370+ open hackathons indexed. Listings past their deadline drop out on their own, and coverage is checked against a hand-picked set of real open events.",
     stack: ["typescript", "react", "tanstack", "tailwind", "workers", "cloudflare", "supabase", "vitest"],
-    cover: "/projects/west/cover.webp",
     slides: shots("west", [
       "The WEST landing page with a glowing globe",
       "The WEST wordmark over the globe",
@@ -162,7 +158,6 @@ export const projects: Project[] = [
     outcome:
       "Finalist at India Runs on Voice (Scaler × Wispr Flow), one of 500 picked from 100,000+ applications. Supports 12 languages, has 654 tests and runs with no API keys.",
     stack: ["react", "typescript", "vite", "gemini", "gnani", "indexeddb", "supabase", "docker", "vitest"],
-    cover: "/projects/bolo/cover.webp",
     slides: shots("bolo", [
       "Three phone screens: a dictated visit, a high-BP flag and the filled record",
       "The ASHA login keypad and the logbook of women",
@@ -177,12 +172,4 @@ export const getProject = (slug: string) => projects.find((p) => p.slug === slug
 export const getNextProject = (slug: string) => {
   const i = projects.findIndex((p) => p.slug === slug);
   return projects[(i + 1) % projects.length];
-};
-
-/** Which project a gallery cell shows. Touching cells (sides and diagonals) never repeat a project. */
-export const galleryIndex = (i: number, j: number) => {
-  const n = projects.length;
-  const mod = (a: number, m: number) => ((a % m) + m) % m;
-  if (n === 9) return mod(i, 3) + 3 * mod(j, 3);
-  return mod(i + 2 * j, n);
 };

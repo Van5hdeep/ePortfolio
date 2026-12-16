@@ -38,15 +38,9 @@ export default async function CaseStudy({ params }: PageProps<"/work/[slug]">) {
 
   return (
     <main className="case-fade">
-      {/* Hero cover: target of the walkthrough zoom (object-cover, same file as the gallery texture) */}
-      <header className="relative h-[100svh] w-full overflow-hidden">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={project.cover} alt="" fetchPriority="high" className="absolute inset-0 size-full object-cover" />
-        {/* Screenshots are busy and often light: dim them so the title, nav and buttons stay clean */}
-        <div className="absolute inset-0 bg-bg/60" />
-        <div className="absolute inset-0 bg-gradient-to-t from-bg via-bg/70 to-bg/50" />
-        <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-bg to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 container-x pb-12">
+      {/* Header: logo-led, no screenshot (screenshots live only in the Screens section) */}
+      <header className="relative w-full">
+        <div className="container-x w-full pt-36 md:pt-44 pb-12">
           <Link href="/#work" className="label hover:text-fg transition-colors">← All work</Link>
           <div className="mt-6 flex items-center gap-4 md:gap-6">
             <ProjectLogo project={project} className="size-12 md:size-20" />
@@ -54,7 +48,7 @@ export default async function CaseStudy({ params }: PageProps<"/work/[slug]">) {
               {project.title}
             </SplitHeading>
           </div>
-          <p className="mt-5 max-w-2xl text-lg text-fg/85">{project.summary}</p>
+          <p className="mt-6 max-w-2xl text-lg text-muted">{project.summary}</p>
           <dl className="mt-8 flex flex-wrap items-end gap-x-12 gap-y-5 text-sm">
             <div><dt className="label">Role</dt><dd>{project.role}</dd></div>
             <div><dt className="label">Year</dt><dd>{project.year}</dd></div>

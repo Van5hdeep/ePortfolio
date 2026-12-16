@@ -1,17 +1,13 @@
 "use client";
 import { useState } from "react";
-import { canUseGL, useCaps } from "@/lib/caps";
 import SplitHeading from "./SplitHeading";
-import Gallery from "./Gallery";
 import ProjectList from "./ProjectList";
-import StaticGrid from "./StaticGrid";
+import ProjectGrid from "./ProjectGrid";
 
 export default function Work() {
-  const caps = useCaps();
-  const [view, setView] = useState<"grid" | "list">("grid");
-  const gl = canUseGL(caps);
+  const [view, setView] = useState<"list" | "grid">("grid");
 
-  const btn = (v: "grid" | "list", text: string) => (
+  const btn = (v: "list" | "grid", text: string) => (
     <button
       type="button"
       aria-pressed={view === v}
@@ -25,11 +21,11 @@ export default function Work() {
   );
 
   return (
-    <section id="work" aria-labelledby="work-title" className="relative pt-24">
+    <section id="work" aria-labelledby="work-title" className="relative pt-24 pb-10">
       <div className="container-x flex items-end justify-between pb-6">
         <div>
           <p className="label mb-2">Selected Work</p>
-          <SplitHeading as="h2" className="font-display text-4xl md:text-6xl font-semibold" >
+          <SplitHeading as="h2" className="font-display text-4xl md:text-6xl font-semibold">
             <span id="work-title">Projects</span>
           </SplitHeading>
         </div>
@@ -38,15 +34,7 @@ export default function Work() {
           {btn("list", "List")}
         </div>
       </div>
-      {view === "list" ? (
-        <div className="container-x pb-10"><ProjectList /></div>
-      ) : !caps.ready ? (
-        <div className="h-[calc(100svh-11rem)] min-h-[360px]" />
-      ) : gl ? (
-        <Gallery />
-      ) : (
-        <StaticGrid />
-      )}
+      <div className="container-x">{view === "list" ? <ProjectList /> : <ProjectGrid />}</div>
     </section>
   );
 }

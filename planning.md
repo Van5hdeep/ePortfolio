@@ -15,7 +15,7 @@
 ### PLAN-001 — Portfolio v1: dark cinematic build with placeholders
 - **Created:** 2026-12-09 (Opus). Amended same day, before execution: smoothness rules (section 7), fonts already in place, `.gitignore` merge.
 - **Status:** Executed 2026-12-09 (Sonnet 5.5) — awaiting UI review
-- **Change sets:** CHANGE-01 (Executed 2026-12-09), CHANGE-02 (Executed 2026-12-09), CHANGE-03 (Executed 2026-12-17). See "Changes to PLAN-001" at the end of this plan.
+- **Change sets:** CHANGE-01 (Executed 2026-12-09), CHANGE-02 (Executed 2026-12-09), CHANGE-03 (Executed 2026-12-17), CHANGE-04 (Executed 2026-12-17). See "Changes to PLAN-001" at the end of this plan.
 - **Goal:** Build the first working version of the portfolio with real structure, motion and effects, but **placeholder content only** (except the name "Vanshdeep Mishra"). Stop after the build so the user can review the UI before any real content is added.
 
 #### 1. Creative direction (decided)
@@ -407,6 +407,29 @@ After the intro, the pixel name (section A) cycles through the name written in o
 - Verified: lint and production build clean; browser pane at 1440×900 and 375×812: gallery (no touching repeats, hover label matches, click zooms into the case study), list view, `?gl=off` static grid, all 4 case studies, slideshow autoplay/arrows, certificate viewer opens and closes on Escape, footer links, no sideways scroll at 375 (fixed an overflow in the Achievements cards), console clean on a fresh load. Only "Portrait placeholder" remains (photo pending).
 - Still pending from the user: photo, India Runs on Voice certificate, Discord user ID (optional), nav sign, Bolo live link.
 - Follow-up fixes (second commit): the gallery → case study zoom now dims the cover in step with the expand (ZoomOverlay), so light screenshots no longer flash bright before the dimmed header; Bolo's slideshow address bar reads "Bolo demo" instead of the GitHub URL; both Kothari rows use the same school name. Live links re-checked: Refile, Taskr, WEST return 200; Bolo still 404. Icons tree-shake (unused simple-icons are not in the bundle).
+
+##### PLAN-001 / CHANGE-04: projects as a list by default and a plain logo grid; screenshots only in each project's Screens section
+- **Created:** 2026-12-17 (Opus), from the user's review of CHANGE-03.
+- **Status:** Executed 2026-12-17 (Opus 5.5)
+- **Scope:** the Work section, the case study header, Next project, project data. Everything else stays.
+- **Do NOT touch:** hero, intro, backdrop, nav monogram, the user's uncommitted edits in `Hero.tsx`, `HeroScene.tsx`, `Intro.tsx`, `NamePixels.tsx`, `globals.css`.
+
+**Edits**
+- Work section: **List** is the default view and comes first in the toggle; **Grid** is second.
+- Grid: remove the infinite draggable WebGL gallery (`Gallery.tsx`, `GalleryScene.tsx`) and the static fallback grid. Replace them with one plain responsive grid (`ProjectGrid`, `repeat(auto-fill, minmax(17rem, 1fr))`) that grows as projects are added. Each card shows the project logo, title, year, a short summary and a few stack badges. No screenshots.
+- Screenshots appear only in the case study's Screens slideshow. The case study header and the Next project block show the logo instead of a cover image. The card → case study zoom (effect 4) goes with the covers: remove `ZoomOverlay`, `lib/zoom.ts`, the `cover` field, `galleryIndex` and the `cover.webp` files.
+
+**Steps**
+1. Edits above.
+2. Verify: lint and build; browser at desktop and 375 px: list default, grid wraps cleanly, no screenshots outside Screens, case studies and Next project look right, no sideways scroll, console clean.
+3. Commit, set Status, fill Execution notes.
+
+**Execution notes (CHANGE-04)**
+- Done as written, with one change from the user mid-execution: **Grid is the default view** and comes first in the toggle (the user liked the new grid); List is second.
+- New `ProjectGrid` (auto-fill columns, min 17rem: 4 across at 1440, 1 at 375) with logo, year, title, summary, first 4 stack badges and "View project". Removed `Gallery`, `GalleryScene`, `StaticGrid`, `ZoomOverlay`, `lib/zoom.ts`, the `cover` field and the `cover.webp` files. Effect 4 (card to case study zoom) is gone with them.
+- Case study header is now logo + title + summary + role/year/links on the plain background (no cover). Next project shows logo, title and summary, no image. Screenshots now appear only in the Screens slideshow.
+- Left alone: the unused `.sr-only-list` class in `globals.css` (that file has the user's uncommitted edits).
+- Verified: lint and build clean; desktop and 375 px: grid default, list toggle works, only logos in the Work section, case study and Next project look right, no sideways scroll.
 
 ---
 

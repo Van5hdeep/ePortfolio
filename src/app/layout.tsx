@@ -10,7 +10,6 @@ import Intro from "@/components/Intro";
 import Backdrop from "@/components/Backdrop";
 import Nav from "@/components/Nav";
 import CanvasHost from "@/components/CanvasHost";
-import ZoomOverlay from "@/components/ZoomOverlay";
 
 const display = localFont({
   src: "../../public/fonts/ClashDisplay-Variable.woff2",
@@ -44,7 +43,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Nav />
         <div className="relative z-10">{children}</div>
         <Intro />
-        <ZoomOverlay />
         <Grain />
         <Cursor />
       </body>

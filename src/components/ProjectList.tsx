@@ -1,4 +1,3 @@
-"use client";
 import Link from "next/link";
 import { projects } from "@/content/projects";
 import ProjectLogo from "./ProjectLogo";
