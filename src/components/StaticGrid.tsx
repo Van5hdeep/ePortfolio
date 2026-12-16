@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { projects } from "@/content/projects";
 import { startZoom } from "@/lib/zoom";
 import { useCaps } from "@/lib/caps";
+import ProjectLogo from "./ProjectLogo";
 
 /** No-WebGL / reduced-motion fallback: plain CSS grid, real links, same zoom when motion is allowed. */
 export default function StaticGrid() {
@@ -13,7 +14,7 @@ export default function StaticGrid() {
   const imgs = useRef<Record<string, HTMLImageElement | null>>({});
 
   return (
-    <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 container-x pb-10">
+    <ul className="grid gap-5 sm:grid-cols-2 container-x pb-10">
       {projects.map((p) => (
         <li key={p.slug}>
           <Link
@@ -39,8 +40,11 @@ export default function StaticGrid() {
                 className="size-full object-cover opacity-70 transition-[opacity,transform] duration-500 group-hover:opacity-100 group-hover:scale-[1.03]"
               />
             </div>
-            <div className="mt-3 flex items-baseline justify-between">
-              <span className="font-display text-lg font-medium">{p.title}</span>
+            <div className="mt-3 flex items-center justify-between">
+              <span className="flex items-center gap-3">
+                <ProjectLogo project={p} className="size-7" />
+                <span className="font-display text-lg font-medium">{p.title}</span>
+              </span>
               <span className="text-sm text-muted">{p.year}</span>
             </div>
           </Link>

@@ -30,7 +30,7 @@ const text = localFont({
 
 export const metadata: Metadata = {
   title: site.name,
-  description: "Portfolio of Vanshdeep Mishra.",
+  description: "Vanshdeep Mishra: Computer Science (AI/ML) student who builds AI-powered products end to end. Refile, Taskr, WEST and Bolo.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

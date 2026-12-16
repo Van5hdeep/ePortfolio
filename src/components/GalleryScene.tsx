@@ -4,7 +4,7 @@ import { Suspense, useMemo } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { OrthographicCamera, View, useTexture } from "@react-three/drei";
 import * as THREE from "three";
-import { projects } from "@/content/projects";
+import { galleryIndex, projects } from "@/content/projects";
 
 const COVERS = projects.map((p) => p.cover);
 useTexture.preload(COVERS);
@@ -117,7 +117,7 @@ function Cards({ g }: { g: React.RefObject<GalleryState> }) {
         const x = i * cellW + pos.x;
         const y = j * cellH + pos.y + (mod(i, 3) - 1) * cellH * 0.28;
         m.position.set(x, y, 0);
-        const idx = mod(i, 3) + 3 * mod(j, 3);
+        const idx = galleryIndex(i, j);
         if (refs[n].idx !== idx) {
           refs[n].idx = idx;
           mats[n].uniforms.uMap.value = textures[idx];

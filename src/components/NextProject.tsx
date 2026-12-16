@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import type { Project } from "@/content/projects";
 import { startZoom } from "@/lib/zoom";
 import { useCaps } from "@/lib/caps";
+import ProjectLogo from "./ProjectLogo";
 
 export default function NextProject({ project }: { project: Project }) {
   const img = useRef<HTMLImageElement>(null);
@@ -25,9 +26,12 @@ export default function NextProject({ project }: { project: Project }) {
           if (!startZoom({ src: project.cover, rect: { x: r.left, y: r.top, w: r.width, h: r.height }, href })) router.push(href);
         }}
       >
-        <h2 className="font-display text-[clamp(2.5rem,9vw,8rem)] leading-none font-semibold mb-8 transition-colors group-hover:text-accent">
-          {project.title}
-        </h2>
+        <div className="mb-8 flex items-center gap-4 md:gap-6">
+          <ProjectLogo project={project} className="size-10 md:size-16" />
+          <h2 className="font-display text-[clamp(2.5rem,9vw,8rem)] leading-none font-semibold transition-colors group-hover:text-accent">
+            {project.title}
+          </h2>
+        </div>
         <div className="relative overflow-hidden border border-line aspect-[8/5] max-w-3xl">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img ref={img} src={project.cover} alt="" loading="lazy" className="size-full object-cover opacity-70 transition-[opacity,transform] duration-700 group-hover:opacity-100 group-hover:scale-[1.03]" />

@@ -1,26 +1,29 @@
 "use client";
 import { useRef, useState } from "react";
-import { site } from "@/content/site";
+import { mailIcon, site } from "@/content/site";
 import SplitHeading from "./SplitHeading";
 import Magnetic from "./Magnetic";
+import BrandIcon, { brandVar } from "./BrandIcon";
 import { gsap } from "@/lib/gsap";
 
 export default function Contact() {
-  const [copied, setCopied] = useState(false);
+  const [message, setMessage] = useState("");
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const toast = useRef<HTMLDivElement>(null);
 
-  const copy = async () => {
-    try { await navigator.clipboard.writeText(site.email); } catch {}
-    setCopied(true);
+  const copy = async (text: string, what: string) => {
+    try { await navigator.clipboard.writeText(text); } catch {}
+    setMessage(`Copied ${what}: ${text}`);
     gsap.fromTo(toast.current, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out", overwrite: true });
     clearTimeout(timer.current);
     timer.current = setTimeout(() => {
-      gsap.to(toast.current, { opacity: 0, y: 12, duration: 0.3, onComplete: () => setCopied(false) });
-    }, 1800);
+      gsap.to(toast.current, { opacity: 0, y: 12, duration: 0.3, onComplete: () => setMessage("") });
+    }, 2000);
   };
 
-  const pill = "block border border-line px-8 py-4 text-sm uppercase tracking-[0.18em] hover:border-accent hover:text-accent transition-colors";
+  const pill = "inline-flex items-center gap-3 border border-line px-7 py-4 text-sm uppercase tracking-[0.18em] transition-colors hover:border-[var(--brand,var(--accent))] hover:text-[var(--brand,var(--accent))]";
+  const primary = site.socials.filter((s) => s.label === "GitHub" || s.label === "LinkedIn");
+  const icon = "grid size-10 place-items-center border border-line text-muted transition-colors hover:border-[var(--brand,var(--accent))] hover:text-[var(--brand,var(--accent))]";
 
   return (
     <footer id="contact" className="container-x pt-32 pb-10">
@@ -30,22 +33,41 @@ export default function Contact() {
       </SplitHeading>
       <div className="mt-14 flex flex-wrap gap-3 -m-3 p-3">
         <Magnetic>
-          <button type="button" onClick={copy} className={pill} aria-label={`Copy email address ${site.email}`}>
-            Email
+          <button type="button" onClick={() => copy(site.email, "email")} style={brandVar(mailIcon)} className={pill} aria-label={`Copy email address ${site.email}`}>
+            <BrandIcon icon={mailIcon} /> Email
           </button>
         </Magnetic>
-        {site.socials.map((s) => (
-          <Magnetic key={s.label}>
-            <a href={s.href} className={pill}>{s.label}</a>
-          </Magnetic>
-        ))}
+        {primary.map((s) =>
+          "href" in s ? (
+            <Magnetic key={s.label}>
+              <a href={s.href} target="_blank" rel="noopener noreferrer" style={brandVar(s.icon)} className={pill}>
+                <BrandIcon icon={s.icon} /> {s.label}
+              </a>
+            </Magnetic>
+          ) : null,
+        )}
       </div>
+      <p className="mt-6 text-sm text-muted">{site.email}</p>
       <div ref={toast} role="status" aria-live="polite" className="fixed bottom-8 left-1/2 -translate-x-1/2 z-[60] border border-line bg-bg px-5 py-3 text-sm opacity-0">
-        {copied ? `Copied ${site.email}` : ""}
+        {message}
       </div>
-      <div className="mt-28 flex items-center justify-between border-t border-line pt-6 text-sm text-muted">
+      <div className="mt-28 flex flex-col-reverse gap-6 border-t border-line pt-6 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
         <span>© 2026 {site.name}</span>
-        <span className="label">Placeholder content</span>
+        <ul aria-label="Social profiles" className="flex flex-wrap gap-2">
+          {site.socials.map((s) => (
+            <li key={s.label} style={brandVar(s.icon)}>
+              {"href" in s ? (
+                <a href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label} title={s.label} className={icon}>
+                  <BrandIcon icon={s.icon} />
+                </a>
+              ) : (
+                <button type="button" onClick={() => copy(s.copy, `${s.label} username`)} aria-label={`Copy ${s.label} username ${s.copy}`} title={`${s.label}: ${s.copy}`} className={icon}>
+                  <BrandIcon icon={s.icon} />
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
       </div>
     </footer>
   );

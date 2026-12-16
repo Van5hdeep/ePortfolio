@@ -1,5 +1,6 @@
 import { site } from "@/content/site";
 import SplitHeading from "./SplitHeading";
+import { TechList } from "./TechBadge";
 
 export default function About() {
   return (
@@ -16,16 +17,13 @@ export default function About() {
         <div>
           <p className="label mb-2">About</p>
           <SplitHeading as="h2" className="font-display text-4xl md:text-6xl font-semibold mb-8">
-            <span id="about-title">About placeholder</span>
+            <span id="about-title">{site.aboutHeading}</span>
           </SplitHeading>
           <div className="flex flex-col gap-5 text-lg text-muted max-w-xl">
             {site.about.map((p, i) => <p key={i}>{p}</p>)}
           </div>
-          <ul className="mt-10 flex flex-wrap gap-2" aria-label="Skills">
-            {site.skills.map((s, i) => (
-              <li key={i} className="border border-line px-4 py-1.5 text-sm text-muted hover:text-accent hover:border-accent/50 transition-colors">{s}</li>
-            ))}
-          </ul>
+          <p className="label mt-12 mb-4">Skills</p>
+          <TechList ids={site.skills} label="Skills" />
         </div>
       </div>
     </section>

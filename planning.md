@@ -15,7 +15,7 @@
 ### PLAN-001 — Portfolio v1: dark cinematic build with placeholders
 - **Created:** 2026-12-09 (Opus). Amended same day, before execution: smoothness rules (section 7), fonts already in place, `.gitignore` merge.
 - **Status:** Executed 2026-12-09 (Sonnet 5.5) — awaiting UI review
-- **Change sets:** CHANGE-01 (Executed 2026-12-09), CHANGE-02 (Executed 2026-12-09). See "Changes to PLAN-001" at the end of this plan.
+- **Change sets:** CHANGE-01 (Executed 2026-12-09), CHANGE-02 (Executed 2026-12-09), CHANGE-03 (Executed 2026-12-17). See "Changes to PLAN-001" at the end of this plan.
 - **Goal:** Build the first working version of the portfolio with real structure, motion and effects, but **placeholder content only** (except the name "Vanshdeep Mishra"). Stop after the build so the user can review the UI before any real content is added.
 
 #### 1. Creative direction (decided)
@@ -360,6 +360,52 @@ After the intro, the pixel name (section A) cycles through the name written in o
 - Deviation: removed the body background so the fixed backdrop (z-index -1) shows; html background still provides the base colour.
 - Verified at 503px and 1280px widths: intro frozen mid-formation and fully formed, hover lift, Hindi/Arabic/Japanese/English morph, ?gl=off fallback, no console errors after the edit, lint and production build clean. Follow-up pass at 375x812: layout holds (names wrap to two lines), English, Chinese, Arabic, Japanese and Punjabi seen legible; Japanese is thin/sparse at mobile pixel size. Russian: font loads and renders real glyphs (canvas check), but the cycle stalls while the in-app pane is hidden so the live pixel version was not captured. Still not verified: true 60fps.
 - Nav sign still pending from the user.
+
+##### PLAN-001 / CHANGE-03: real content (About, skills, 4 projects, education, achievements, contact) with project and tech-stack logos
+- **Created:** 2026-12-16 (Opus), from the user's details in chat. Project data pulled from github.com/Van5hdeep and the local READMEs (Refile = repo RESUMETRICS, Taskr, WEST, Bolo). The user approved the draft and asked to build it, neat and tidy, with project logos and tech-stack logos.
+- **Status:** Executed 2026-12-17 (Opus 5.5)
+- **Scope:** content and the sections that show it: `site.ts`, `projects.ts`, About, Work gallery/list/static grid (only what 4 projects need), case study page, Contact, new Education and Achievements sections, nav links, images under `public/`.
+- **Do NOT touch:** the nav "VM" monogram (custom sign pending), hero name, tagline, intro, backdrop. The uncommitted edits already in `Hero.tsx`, `HeroScene.tsx`, `Intro.tsx`, `NamePixels.tsx`, `globals.css` belong to the user: don't revert them and don't commit them with this change.
+
+**A. Content (`site.ts`)**
+- About heading "Hi, I'm Vanshdeep"; two paragraphs (humanized, approved in chat).
+- Skills: TypeScript, JavaScript, Python, React, Next.js, Node.js, Express, Tailwind CSS, Supabase, Firebase, PostgreSQL, Gemini / Groq / OpenAI APIs, PyTorch, Docker, Git, Vercel; plus speech AI, web crawling, offline-first apps, AI evals, Cloudflare Workers, Vitest, GSAP, Three.js.
+- Email vanshdeepm2023@gmail.com; GitHub https://github.com/Van5hdeep; LinkedIn https://www.linkedin.com/in/vanshdeep-mishra-218558369/ (open in a new tab). Remove the footer's "Placeholder content" label.
+- Experience stays "Coming Soon". Portrait stays a placeholder (photo later).
+
+**B. Projects (`projects.ts`, 4 entries, all "Solo: design, build, deploy", 2026)**
+- Refile (live tryrefile.vercel.app, repo RESUMETRICS), Taskr (trytaskr.vercel.app), WEST (west.vanshdeepm2023.workers.dev), Bolo (bolo-sandy.vercel.app). Summary, problem, 3 process steps, outcome and stack as approved in chat.
+- New fields: `logo`, `problem`, `process[]`, `outcome`, `stack` (tech ids). Case study page renders them (no placeholder text left), shows the project logo and Live / Repo buttons.
+- Images: `public/projects/<slug>/cover.webp` + 3 gallery shots, 1600×1000 WebP (8:5, WebGL textures). Refile and Taskr from their repo screenshots; WEST and Bolo captured from the live sites with headless Chrome (no sign-in). Look at every image before using it.
+- Gallery tiling: replace the 9-cover formula in `GalleryScene.tsx` with one based on `projects.length` (4 → `mod(i + 2j, 4)`), so touching cards never share a cover; Gallery hover uses the same index.
+
+**C. Logos**
+- Project logos from each repo, shown on the case study header and the list view; light versions (or a light chip) so they read on the dark background.
+- Tech-stack logos: self-hosted `simple-icons` (CC0), monochrome `currentColor`, in one `TechBadge` component used by case studies and About skills. Items without an icon get the same pill with text only. No hotlinked badge services.
+
+**D. Education (new section)**
+- Polaris School of Technology, CSE (AI/ML), 2025–2029, Year 2, Sem 3 (ongoing). Kothari International School, Noida: Class XII 2024, 72%; Class X 2022, 89%, with a Google Maps link (Sector 50, Noida).
+
+**E. Achievements (new section)**
+- India Runs on Voice (Scaler × Wispr Flow): finalist with Bolo, one of 500 from 100,000+ applications. Certificate to come (no button yet).
+- Diplomathon Global (MUN): took part twice, runner-up once. Certificates: pages 2–3 of the user's merged PDF (participation, 3/5/6 Sept 2020; Diplomat Club training module), rendered whole so the name shows. QuoteYard (page 1) is left out.
+
+**Steps**
+1. Images and logos into `public/`; install `simple-icons`.
+2. A and B content; case study page; gallery tiling.
+3. C, D, E components; add Education and Achievements to the home page and nav.
+4. Verify: build + lint; browser pane at 1440 and 375: gallery (no repeated neighbours, hover title right, zoom), `?gl=off` static grid, list view, all 4 case studies, pills wrap with no sideways scroll, certificates open, console clean. `src/` has no placeholder text except the portrait.
+5. Commit only this change's files, set Status, fill Execution notes, update CLAUDE.md's content rule.
+
+**Execution notes (CHANGE-03)**
+- Built A–E. New files: `src/content/tech.ts`, `BrandIcon`, `TechBadge`, `ProjectLogo`, `BrowserSlideshow`, `Education`, `Achievements`. Images in `public/projects/<slug>/` (cover + slides, 1600×1000 WebP), `public/logos/`, `public/certificates/`. `simple-icons` added (CC0); LinkedIn and the mail icon are drawn in `site.ts` because simple-icons has no LinkedIn.
+- Added during execution at the user's request (chat, same session): Instagram, X, Reddit and Discord with platform logos in the footer bar (where "Placeholder content" was); Discord copies the username `vaxx.m` because a profile link needs the numeric user ID. Project screenshots show as a slideshow inside a macOS-style browser window (traffic-light dots, address bar, arrows, dots, autoplay that pauses on hover/focus, off screen, hidden tab and reduced motion).
+- Deviation: **Bolo has no Live button.** bolo-sandy.vercel.app (the repo's homepage) returns Vercel 404 DEPLOYMENT_NOT_FOUND. Bolo's screens were captured from a local run of the demo (fictional demo accounts from its README). The ANM side of the demo can't reach the register without the API, so Bolo's slides are composed phone screens instead of the full demo view.
+- Deviation: WEST's app pages need sign-in, so its slides are the public landing sections plus the account page.
+- Deviation: case study pages drop the old "Overview" block (the summary is now under the title) and the 3-image grid (replaced by the slideshow). Process is a 3-column list instead of sticky media. Covers are dimmed so the title and nav stay readable over light screenshots.
+- Gallery tiling uses `galleryIndex()` in `projects.ts` (`mod(i + 2j, n)` for 4 projects) so touching cards never repeat. Old `public/placeholders/` and `scripts/make-placeholders.mjs` removed.
+- Verified: lint and production build clean; browser pane at 1440×900 and 375×812: gallery (no touching repeats, hover label matches, click zooms into the case study), list view, `?gl=off` static grid, all 4 case studies, slideshow autoplay/arrows, certificate viewer opens and closes on Escape, footer links, no sideways scroll at 375 (fixed an overflow in the Achievements cards), console clean on a fresh load. Only "Portrait placeholder" remains (photo pending).
+- Still pending from the user: photo, India Runs on Voice certificate, Discord user ID (optional), nav sign, Bolo live link.
 
 ---
 
