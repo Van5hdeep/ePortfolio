@@ -175,3 +175,6 @@ body {
 /* Intro curtain: everything except the name pixels starts hidden, then fades in */
 html [data-intro-hide] { transition-property: opacity, background-color, border-color; transition-duration: var(--intro-fade, 1s); transition-timing-function: ease; }
 html.intro-hide [data-intro-hide] { opacity: 0; }
+
+/* Reserve the scrollbar width so locking scroll during the intro never resizes the layout (the name would re-sample) */
+html { scrollbar-gutter: stable; }

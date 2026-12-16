@@ -11,7 +11,7 @@ import { loadScriptFont, measureName, samplePixels, type NameLayout } from "@/li
 import type { HeroState, PulseShared } from "./HeroScene";
 
 /** Name cycle timings in seconds. Tune here. */
-const NAME_CYCLE = { englishHold: 6, otherHold: 3.5, morph: 1.6 };
+const NAME_CYCLE = { englishHold: 11, otherHold: 3.5, morph: 1.6 };
 
 const VERT = /* glsl */ `
   attribute vec2 aFrom;

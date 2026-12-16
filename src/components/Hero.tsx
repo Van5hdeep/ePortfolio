@@ -2,6 +2,8 @@
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { site } from "@/content/site";
+import { gsap } from "@/lib/gsap";
+import { introReady } from "@/lib/intro";
 import { canUseGL, useCaps } from "@/lib/caps";
 import { useViewVisibility } from "@/lib/visibility";
 import NameFallback from "./NameFallback";
@@ -15,18 +17,27 @@ export default function Hero() {
   const gl = canUseGL(caps) && !failed;
   const sec = useRef<HTMLElement>(null);
   const h1 = useRef<HTMLSpanElement>(null);
-  const slot = useRef<HTMLDivElement>(null);
+  const tag = useRef<HTMLParagraphElement>(null);
   const lang = useRef<HTMLParagraphElement>(null);
   const g = useRef<HeroState>({
     pointer: { x: 0, y: 0, inside: false, cx: 0, cy: 0, touch: false },
-    fontFamily: "sans-serif", slotEl: null, sectionEl: null, h1El: null, langEl: null, pulseReq: [],
+    fontFamily: "sans-serif", sectionEl: null, h1El: null, langEl: null, pulseReq: [],
   });
   useViewVisibility("hero", sec, gl);
+
+  // Tagline: plain text that slowly surfaces (fade + tiny rise) once the name has formed and the page is revealed.
+  useEffect(() => {
+    const el = tag.current;
+    if (!el) return;
+    let alive = true;
+    introReady.then(() => { if (alive) gsap.fromTo(el, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 2.4, ease: "power2.out", delay: 0.2 }); });
+    return () => { alive = false; gsap.killTweensOf(el); };
+  }, []);
 
   useEffect(() => {
     const st = g.current;
     st.fontFamily = h1.current ? getComputedStyle(h1.current).fontFamily : st.fontFamily;
-    st.slotEl = slot.current; st.sectionEl = sec.current; st.h1El = h1.current; st.langEl = lang.current;
+    st.sectionEl = sec.current; st.h1El = h1.current; st.langEl = lang.current;
     const el = sec.current!;
     const set = (e: PointerEvent) => {
       const r = el.getBoundingClientRect();
@@ -70,14 +81,7 @@ export default function Hero() {
           <h1 className="font-display text-[clamp(2.2rem,6.6vw,7rem)] leading-[1] font-medium uppercase tracking-normal text-center text-transparent">
             <span ref={h1} data-hero-name>{site.name}</span>
           </h1>
-          {/* Tagline slot: the particles form the tagline here. Real text stays for assistive tech. */}
-          <div ref={slot} className="relative mt-4 h-[5.5rem] md:h-[clamp(3.5rem,7vw,6.5rem)] w-full">
-            {caps.ready && !gl ? (
-              <p className="font-display font-light text-[clamp(1.5rem,3.4vw,3.25rem)] leading-none text-muted text-center">{site.tagline}</p>
-            ) : (
-              <p className="sr-only">{site.tagline}</p>
-            )}
-          </div>
+          <p ref={tag} style={{ opacity: 0 }} className="mt-6 font-display font-light text-[clamp(0.95rem,1.4vw,1.3rem)] tracking-[0.18em] leading-none text-muted text-center">{site.tagline}</p>
         </div>
       </div>
       <p data-intro-hide className="label hidden sm:flex items-center gap-3 absolute right-[clamp(1.25rem,4vw,4rem)] bottom-14 md:bottom-16" aria-hidden="true">

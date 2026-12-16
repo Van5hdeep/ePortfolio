@@ -12,11 +12,11 @@ const KEY = "intro-played";
 /** All intro timings in seconds. Tune here. */
 const INTRO_TIMING = {
   sceneWaitMax: 1.5, // max time to keep the black screen while fonts + WebGL get ready
-  appearEnd: 1.2, // 0 -> 1.2: scattered pixels fade in and twinkle
-  formEnd: 5.2, // 1.2 -> 5.2: they drift slowly into the name
-  sweepAt: 5.2, // 5.2 -> 6.2: hold, with one shine sweep
-  revealAt: 6.2, // 6.2 -> 7.2: nav, tagline particles, hint and backdrop fade in
-  end: 7.2,
+  appearEnd: 1.8, // 0 -> 1.2: scattered pixels fade in and twinkle
+  formEnd: 8.2, // 1.2 -> 5.2: they drift slowly into the name
+  sweepAt: 8.2, // 5.2 -> 6.2: hold, with one shine sweep
+  revealAt: 9.6, // 6.2 -> 7.2: nav, tagline particles, hint and backdrop fade in
+  end: 10.6,
   quickForm: 1.5, // later visits in the same session: the name forms quickly, no curtain
 };
 
