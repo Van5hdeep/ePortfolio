@@ -38,6 +38,5 @@ Real content is in `src/content/site.ts` and `src/content/projects.ts` (from CHA
 ## Pending from the user
 - A custom sign to replace the "VM" monogram in the nav (top-left). Don't change the nav monogram until it's provided. The browser tab icon (`src/app/favicon.ico`, `icon.png`, `apple-icon.png`) also shows "VM" in Clash Display; replace it with the sign at the same time.
 - A photo for the About portrait (still a placeholder).
-- The India Runs on Voice finalist certificate (the card says "Certificate coming soon").
 - Bolo's live link (bolo-sandy.vercel.app returned 404 on 2026-12-17, so Bolo shows only a Code button).
 - Optional: Discord numeric user ID, to turn the copy-username button into a profile link.

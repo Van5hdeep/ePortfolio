@@ -15,7 +15,7 @@
 ### PLAN-001 — Portfolio v1: dark cinematic build with placeholders
 - **Created:** 2026-12-09 (Opus). Amended same day, before execution: smoothness rules (section 7), fonts already in place, `.gitignore` merge.
 - **Status:** Executed 2026-12-09 (Sonnet 5.5) — awaiting UI review
-- **Change sets:** CHANGE-01 (Executed 2026-12-09), CHANGE-02 (Executed 2026-12-09), CHANGE-03 (Executed 2026-12-17), CHANGE-04 (Executed 2026-12-17). See "Changes to PLAN-001" at the end of this plan.
+- **Change sets:** CHANGE-01 (Executed 2026-12-09), CHANGE-02 (Executed 2026-12-09), CHANGE-03 (Executed 2026-12-17), CHANGE-04 (Executed 2026-12-17), CHANGE-05 (Executed 2026-12-17). See "Changes to PLAN-001" at the end of this plan.
 - **Goal:** Build the first working version of the portfolio with real structure, motion and effects, but **placeholder content only** (except the name "Vanshdeep Mishra"). Stop after the build so the user can review the UI before any real content is added.
 
 #### 1. Creative direction (decided)
@@ -430,6 +430,28 @@ After the intro, the pixel name (section A) cycles through the name written in o
 - Case study header is now logo + title + summary + role/year/links on the plain background (no cover). Next project shows logo, title and summary, no image. Screenshots now appear only in the Screens slideshow.
 - Left alone: the unused `.sr-only-list` class in `globals.css` (that file has the user's uncommitted edits).
 - Verified: lint and build clean; desktop and 375 px: grid default, list toggle works, only logos in the Work section, case study and Next project look right, no sideways scroll.
+
+##### PLAN-001 / CHANGE-05: clickable achievements with a detail view and framed, titled certificates
+- **Created:** 2026-12-17 (Opus), from the user's request with the India Runs on Voice certificate (`C:\Vanshdeep\Achievements\Hackathons\ScalerXWisprFlow_certificate.pdf`).
+- **Status:** Executed 2026-12-17 (Opus 5.5)
+- **Scope:** the Achievements section and its data in `site.ts`; the new certificate image.
+- **Do NOT touch:** everything else (hero, projects, education, contact, nav monogram).
+
+**Edits**
+- Add the India Runs on Voice certificate: a **Certificate of Recognition** for the Top 500 Finalists at the India Runs on Voice Grand Finale, dated 13 December 2026. Rendered from the PDF to `public/certificates/india-runs-on-voice-2026-recognition.webp`.
+- Achievement cards no longer show certificate thumbnails. Each card is one button showing org, title, result, year and a one-line summary, with "View details".
+- Clicking a card opens a detail view (modal dialog) with: the year and the date(s) of participation, information about the event (only facts from the certificates, the user's messages and the Bolo README), a link to the related project if any, and each certificate in a frame under a title naming its type as printed on it (Recognition, Participation, Completion).
+- Dates: India Runs on Voice Grand Finale 13 December 2026. Diplomathon Global World Edition 3, 5 and 6 September 2020 (the dated edition; the user took part twice and was runner-up once, edition not given).
+- Dialog: Escape, the close button or a click outside closes it; inner scroll works with Lenis (`data-lenis-prevent`); focus returns to the card.
+
+**Steps**
+1. Edits above. 2. Lint, build, browser check at desktop and 375 px (open both, scroll inside, close). 3. Commit and push to `origin/main`, set Status, fill Execution notes.
+
+**Execution notes (CHANGE-05)**
+- Done as written. Achievement data now has `id`, `kind`, `year`, `dates`, `about` and typed certificates (`Achievement` / `Certificate` types in `site.ts`). Cards are buttons (org · kind, title, result badge, year, one line, "View details"); no certificate thumbnails.
+- Detail view: native `<dialog>` with year, date of participation, result, "About the event", the related project (Bolo) and each certificate framed (dark moulding, light mat) under its printed title and type. Diplomathon's training certificate is typed **Completion** because that is what it says; the user listed participation, merit and recognition as examples.
+- Added to `globals.css`: the system cursor shows inside open dialogs, because dialogs render above the custom cursor element.
+- Verified: lint and build clean; desktop: both dialogs open, inner scroll works with Lenis, Escape closes and focus returns to the card, Lenis resumes; 375 px: dialog fits, no sideways scroll.
 
 ---
 

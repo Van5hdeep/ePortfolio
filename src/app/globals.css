@@ -92,6 +92,9 @@ body {
 /* Custom cursor (fine pointers only) */
 @media (hover: hover) and (pointer: fine) {
   html.has-cursor, html.has-cursor * { cursor: none !important; }
+  /* Modal dialogs sit in the top layer, above the custom cursor: use the system cursor inside them */
+  html.has-cursor dialog[open], html.has-cursor dialog[open] * { cursor: auto !important; }
+  html.has-cursor dialog[open] :is(a, button), html.has-cursor dialog[open] :is(a, button) * { cursor: pointer !important; }
 }
 .cursor {
   position: fixed;

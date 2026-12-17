@@ -18,6 +18,24 @@ export type Social =
   | { label: string; icon: Icon; href: string }
   | { label: string; icon: Icon; copy: string };
 
+export type Certificate = { src: string; type: "Participation" | "Merit" | "Recognition" | "Completion"; title: string; caption: string };
+export type Achievement = {
+  id: string;
+  title: string;
+  org: string;
+  kind: string;
+  result: string;
+  year: string;
+  /** Date(s) of participation, as printed on the certificates. */
+  dates: string;
+  /** One line on the card. */
+  line: string;
+  /** Event information for the detail view. */
+  about: string[];
+  project?: string;
+  certificates: Certificate[];
+};
+
 export const site = {
   name: "Vanshdeep Mishra",
   monogram: "VM",
@@ -70,25 +88,57 @@ export const site = {
   ] as { school: string; course: string; years: string; result: string; map?: string }[],
   achievements: [
     {
+      id: "india-runs-on-voice",
       title: "India Runs on Voice",
       org: "Scaler × Wispr Flow",
-      result: "Finalist",
-      line: "Reached the finals with Bolo, one of 500 picked from 100,000+ applications.",
-      certificates: [],
-      note: "Certificate coming soon",
+      kind: "Hackathon",
+      result: "Top 500 finalist",
+      year: "2026",
+      dates: "Grand Finale, 13 December 2026",
+      line: "Shortlisted among the top 500 finalists from 100,000+ applications, with Bolo.",
+      about: [
+        "India Runs on Voice is a voice-first hackathon run by Scaler and Wispr Flow. From more than 100,000 applications, 500 finalists were shortlisted for the Grand Finale.",
+        "I entered with Bolo, a voice-first antenatal care register for ASHA health workers, and was recognised as one of the Top 500 Finalists.",
+      ],
       project: "bolo",
-    },
-    {
-      title: "Diplomathon Global (MUN)",
-      org: "Model United Nations",
-      result: "Runner-up",
-      line: "Took part twice and finished runner-up once. In 2020 I also completed the Diplomat Club training module before the World Edition.",
       certificates: [
-        { src: "/certificates/diplomathon-2020-participation.webp", label: "Participation, World Edition 2020" },
-        { src: "/certificates/diplomathon-2020-training.webp", label: "Diplomat Club training, 2020" },
+        {
+          src: "/certificates/india-runs-on-voice-2026-recognition.webp",
+          type: "Recognition",
+          title: "Certificate of Recognition",
+          caption: "Top 500 Finalists, India Runs on Voice Grand Finale, 13 December 2026",
+        },
       ],
     },
-  ] as { title: string; org: string; result: string; line: string; certificates: { src: string; label: string }[]; note?: string; project?: string }[],
+    {
+      id: "diplomathon",
+      title: "Diplomathon Global",
+      org: "Model United Nations",
+      kind: "MUN",
+      result: "Runner-up",
+      year: "2020",
+      dates: "World Edition, 3, 5 and 6 September 2020",
+      line: "Took part twice and finished runner-up once.",
+      about: [
+        "Diplomathon Global is a Model United Nations conference. I took part twice and finished runner-up once.",
+        "The 2020 World Edition ran on 3, 5 and 6 September 2020. Before it, I completed the Diplomat Club training module.",
+      ],
+      certificates: [
+        {
+          src: "/certificates/diplomathon-2020-participation.webp",
+          type: "Participation",
+          title: "Certificate of Participation",
+          caption: "Diplomathon Global World Edition, 3, 5 and 6 September 2020",
+        },
+        {
+          src: "/certificates/diplomathon-2020-training.webp",
+          type: "Completion",
+          title: "Certificate of Completion",
+          caption: "Diplomat Club training module, Diplomathon Global World Edition 2020",
+        },
+      ],
+    },
+  ] as Achievement[],
   nav: [
     { label: "Work", href: "/#work" },
     { label: "About", href: "/#about" },

@@ -1,24 +1,54 @@
 "use client";
 import { useRef, useState } from "react";
-import { site } from "@/content/site";
-import SplitHeading from "./SplitHeading";
 import Link from "next/link";
-import { getLenis } from "@/lib/lenis";
+import { site, type Achievement, type Certificate } from "@/content/site";
 import { getProject } from "@/content/projects";
+import { getLenis } from "@/lib/lenis";
+import SplitHeading from "./SplitHeading";
 import ProjectLogo from "./ProjectLogo";
 
-type Cert = { src: string; label: string };
+function Badge({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="inline-flex w-fit shrink-0 items-center gap-2 border border-accent/40 px-3 py-1 text-xs uppercase tracking-[0.18em] text-accent">
+      <span aria-hidden="true" className="size-1.5 rounded-full bg-accent shadow-[0_0_10px_var(--accent)]" />
+      {children}
+    </span>
+  );
+}
+
+/** A certificate in a gallery-style frame: dark moulding, light mat, then the certificate. */
+function FramedCertificate({ c }: { c: Certificate }) {
+  return (
+    <figure>
+      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
+        <h4 className="font-display text-xl md:text-2xl font-medium">{c.title}</h4>
+        <span className="label">{c.type}</span>
+      </div>
+      <div className="rounded-[3px] bg-gradient-to-br from-[#2c2c31] via-[#1a1a1d] to-[#26262a] p-2.5 md:p-3.5 shadow-[0_30px_80px_-30px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(255,255,255,0.08)] ring-1 ring-black/60">
+        <div className="bg-[#efece4] p-2.5 md:p-5 shadow-[inset_0_2px_6px_rgba(0,0,0,0.35)]">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={c.src} alt={`${c.title}: ${c.caption}`} loading="lazy" className="block h-auto w-full ring-1 ring-black/10" />
+        </div>
+      </div>
+      <figcaption className="mt-3 text-sm text-muted">{c.caption}</figcaption>
+    </figure>
+  );
+}
 
 export default function Achievements() {
   const dialog = useRef<HTMLDialogElement>(null);
-  const [open, setOpen] = useState<Cert | null>(null);
+  const opener = useRef<HTMLButtonElement | null>(null);
+  const [open, setOpen] = useState<Achievement | null>(null);
 
-  const show = (c: Cert) => {
-    setOpen(c);
+  const show = (a: Achievement, btn: HTMLButtonElement) => {
+    opener.current = btn;
+    setOpen(a);
     getLenis()?.stop();
     dialog.current?.showModal();
+    dialog.current?.scrollTo({ top: 0 });
   };
   const close = () => dialog.current?.close();
+  const project = open?.project ? getProject(open.project) : undefined;
 
   return (
     <section id="achievements" aria-labelledby="ach-title" className="container-x py-32">
@@ -29,85 +59,96 @@ export default function Achievements() {
 
       <ul className="grid grid-cols-1 gap-6 md:grid-cols-2">
         {site.achievements.map((a) => (
-          <li key={a.title} className="flex min-w-0 flex-col border border-line p-5 md:p-8">
-            <div className="flex flex-col-reverse items-start gap-4 sm:flex-row sm:justify-between">
-              <div>
-                <p className="label">{a.org}</p>
-                <h3 className="mt-2 font-display text-2xl md:text-3xl font-medium">{a.title}</h3>
-              </div>
-              <span className="inline-flex shrink-0 items-center gap-2 border border-accent/40 px-3 py-1 text-xs uppercase tracking-[0.18em] text-accent">
-                <span aria-hidden="true" className="size-1.5 rounded-full bg-accent shadow-[0_0_10px_var(--accent)]" />
-                {a.result}
-              </span>
-            </div>
-            <p className="mt-4 text-muted">{a.line}</p>
-            {a.project && getProject(a.project) && (() => {
-              const p = getProject(a.project)!;
-              return (
-                <Link href={`/work/${p.slug}`} className="group mt-8 flex items-center gap-4 border border-line p-4 transition-colors hover:border-accent/50">
-                  <ProjectLogo project={p} className="size-12" />
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-display text-xl font-medium transition-colors group-hover:text-accent">{p.title}</span>
-                    <span className="block truncate text-sm text-muted">The project that reached the finals</span>
-                  </span>
-                  <span aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1">→</span>
-                </Link>
-              );
-            })()}
-
-            <div className="mt-auto pt-8">
-              {a.certificates.length > 0 ? (
-                <div className="grid grid-cols-2 gap-3">
-                  {a.certificates.map((c) => (
-                    <button
-                      key={c.src}
-                      type="button"
-                      onClick={() => show(c)}
-                      aria-label={`View certificate: ${c.label}`}
-                      className="group text-left"
-                    >
-                      <span className="block overflow-hidden border border-line aspect-[842/595] bg-white/5">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={c.src}
-                          alt=""
-                          loading="lazy"
-                          className="size-full object-cover opacity-80 transition-[opacity,transform] duration-500 group-hover:scale-[1.03] group-hover:opacity-100"
-                        />
-                      </span>
-                      <span className="mt-2 block text-xs text-muted transition-colors group-hover:text-fg">{c.label}</span>
-                    </button>
-                  ))}
+          <li key={a.id} className="min-w-0">
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              onClick={(e) => show(a, e.currentTarget)}
+              className="group flex h-full w-full flex-col border border-line p-5 text-left transition-colors hover:border-accent/50 md:p-8"
+            >
+              <div className="flex w-full flex-col-reverse items-start gap-4 sm:flex-row sm:justify-between">
+                <div>
+                  <p className="label">{a.org} · {a.kind}</p>
+                  <h3 className="mt-2 font-display text-2xl md:text-3xl font-medium transition-colors group-hover:text-accent">{a.title}</h3>
                 </div>
-              ) : (
-                <p className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-muted">
-                  <span aria-hidden="true" className="soon-dot size-1.5 rounded-full bg-muted" />
-                  {a.note}
-                </p>
-              )}
-            </div>
+                <Badge>{a.result}</Badge>
+              </div>
+              <p className="mt-4 text-muted">{a.line}</p>
+              <div className="mt-auto flex w-full items-center justify-between gap-4 pt-10">
+                <span className="font-display text-2xl tabular-nums text-fg/80">{a.year}</span>
+                <span className="flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-muted transition-colors group-hover:text-accent">
+                  View details <span aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1">→</span>
+                </span>
+              </div>
+            </button>
           </li>
         ))}
       </ul>
 
       <dialog
         ref={dialog}
-        aria-label={open ? `Certificate: ${open.label}` : "Certificate"}
-        onClose={() => { getLenis()?.start(); setOpen(null); }}
+        data-lenis-prevent
+        aria-labelledby="ach-dialog-title"
+        onClose={() => {
+          getLenis()?.start();
+          setOpen(null);
+          opener.current?.focus();
+        }}
         onClick={(e) => { if (e.target === dialog.current) close(); }}
-        className="m-auto max-h-[92svh] max-w-[92vw] overflow-visible bg-transparent p-0 text-fg backdrop:bg-black/85"
+        className="m-auto max-h-[92svh] w-[min(94vw,62rem)] overflow-y-auto outline-none overscroll-contain border border-line bg-bg p-0 text-fg backdrop:bg-black/85"
       >
         {open && (
-          <figure className="w-fit">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={open.src} alt={`Certificate: ${open.label}`} className="block h-auto max-h-[80svh] w-auto max-w-[min(92vw,1100px)]" />
-            <figcaption className="mt-4 flex items-center justify-between gap-4 text-sm text-muted">
-              <span>{open.label}</span>
-              <button type="button" onClick={close} className="border border-line px-4 py-2 text-xs uppercase tracking-[0.18em] text-fg hover:border-accent hover:text-accent">
-                Close
+          <article className="p-6 md:p-12">
+            <div className="flex items-start justify-between gap-6">
+              <div className="min-w-0">
+                <p className="label">{open.org} · {open.kind}</p>
+                <h3 id="ach-dialog-title" className="mt-3 font-display text-4xl md:text-6xl font-semibold leading-[0.95]">{open.title}</h3>
+              </div>
+              <button
+                type="button"
+                onClick={close}
+                aria-label="Close"
+                className="grid size-10 shrink-0 place-items-center border border-line text-muted transition-colors hover:border-accent hover:text-accent"
+              >
+                <span aria-hidden="true">✕</span>
               </button>
-            </figcaption>
-          </figure>
+            </div>
+
+            <dl className="mt-8 flex flex-wrap items-end gap-x-12 gap-y-5 text-sm">
+              <div><dt className="label">Year</dt><dd className="mt-1 font-display text-2xl tabular-nums">{open.year}</dd></div>
+              <div><dt className="label">Date of participation</dt><dd className="mt-1">{open.dates}</dd></div>
+              <div><dt className="label mb-1.5">Result</dt><dd><Badge>{open.result}</Badge></dd></div>
+            </dl>
+
+            <div className="mt-10 grid gap-6 border-t border-line pt-8 md:grid-cols-[1fr_2fr]">
+              <h4 className="label pt-1">About the event</h4>
+              <div className="flex flex-col gap-4 text-lg text-muted">
+                {open.about.map((p, i) => <p key={i}>{p}</p>)}
+              </div>
+            </div>
+
+            {project && (
+              <Link
+                href={`/work/${project.slug}`}
+                onClick={close}
+                className="group mt-8 flex items-center gap-4 border border-line p-4 transition-colors hover:border-accent/50"
+              >
+                <ProjectLogo project={project} className="size-12" />
+                <span className="min-w-0 flex-1">
+                  <span className="block font-display text-xl font-medium transition-colors group-hover:text-accent">{project.title}</span>
+                  <span className="block truncate text-sm text-muted">The project I entered with</span>
+                </span>
+                <span aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1">→</span>
+              </Link>
+            )}
+
+            <div className="mt-12 border-t border-line pt-8">
+              <h4 className="label mb-8">{open.certificates.length > 1 ? "Certificates" : "Certificate"}</h4>
+              <div className="flex flex-col gap-14">
+                {open.certificates.map((c) => <FramedCertificate key={c.src} c={c} />)}
+              </div>
+            </div>
+          </article>
         )}
       </dialog>
     </section>
