@@ -38,7 +38,7 @@ export default function Nav() {
         <Link href="/" aria-label={`${site.name}, home`} className="font-display text-xl font-semibold tracking-wide" onClick={() => setOpen(false)}>
           {site.monogram}
         </Link>
-        <nav aria-label="Primary" className="hidden md:flex gap-10">
+        <nav aria-label="Primary" className="hidden md:flex gap-4 lg:gap-8 xl:gap-10">
           {site.nav.map((n) => (
             <Link key={n.label} href={n.href} className="text-sm text-muted hover:text-fg transition-colors">
               {n.label}
