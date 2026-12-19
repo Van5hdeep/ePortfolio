@@ -9,13 +9,18 @@ import PixelIcon, { creeper } from "./PixelIcon";
 export default function ModeSwitch() {
   const on = useMode() === "block";
 
+  // The normal site's WebGL hero measures its layout; it was hidden in Minecraft mode, so re-measure on return.
+  const backToNormal = () => {
+    setMode("normal");
+    requestAnimationFrame(() => requestAnimationFrame(() => window.dispatchEvent(new Event("resize"))));
+  };
   const flip = () => {
     if (!on) { setMode("block"); return; }
     const world = document.querySelector<HTMLElement>(".world-in");
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!world || reduced) { setMode("normal"); return; }
+    if (!world || reduced) { backToNormal(); return; }
     world.classList.add("world-leave");
-    world.addEventListener("animationend", () => setMode("normal"), { once: true });
+    world.addEventListener("animationend", backToNormal, { once: true });
   };
 
   return (

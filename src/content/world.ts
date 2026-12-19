@@ -1,74 +1,96 @@
 /**
- * The Minecraft-mode journey (PLAN-002 / CHANGE-02): ONE continuous flight, scrubbed by scroll.
+ * Minecraft mode (PLAN-003): a scroll journey through high-quality stills.
  *
- * Footage: 12 Flow legs (public/world/legs/leg-01.mp4 … leg-12.mp4) are joined by scripts/build-journey.sh into
- * public/world/journey.mp4 (+ journey-540.mp4 for phones) and public/world/journey.json (real stop times).
- * Until that exists the journey plays the keyframe stills with slow camera moves.
+ * Each scene is a 2K still (public/mc/<file>.webp, plus @2x) and a depth map (public/mc/d-<file>.webp,
+ * white = near). Scenes declare SURFACES: the 4 corners (percent of the 16:9 frame: top-left, top-right,
+ * bottom-right, bottom-left) of an empty surface in the picture. Content is mapped onto them in perspective.
  *
- * Keyframe k sits at the START of leg k (leg k flies from keyframe k to keyframe k+1), so with 8 s legs
- * keyframe k is at (k - 1) × 8 s. Every leg ends on the exact frame the next one starts with: no visible cuts.
+ * To grow: content comes from site.ts / projects.ts. Capacity and overflow rules live with each section;
+ * a new section is one entry here + one component in src/components/mc/sections.
  */
-export const LEG_SECONDS = 8;
+export type Pt = [number, number];
+export type Quad = [Pt, Pt, Pt, Pt];
 
-export type Keyframe = { id: string; file: string };
-export const keyframes: Keyframe[] = [
-  { id: "kf-01", file: "/world/kf-01-overworld.webp" },
-  { id: "kf-02", file: "/world/kf-02-cave-mouth.webp" },
-  { id: "kf-03", file: "/world/kf-03-cave-mobs.webp" },
-  { id: "kf-04", file: "/world/kf-04-ore-wall.webp" },
-  { id: "kf-05", file: "/world/kf-05-passage.webp" },
-  { id: "kf-06", file: "/world/kf-06-mineshaft.webp" },
-  { id: "kf-07", file: "/world/kf-07-ravine-exit.webp" },
-  { id: "kf-08", file: "/world/kf-08-library.webp" },
-  { id: "kf-09", file: "/world/kf-09-desert-village.webp" },
-  { id: "kf-10", file: "/world/kf-10-resume-room.webp" },
-  { id: "kf-11a", file: "/world/kf-11a-family-behind.webp" },
-  { id: "kf-11b", file: "/world/kf-11b-family-front.webp" },
-  { id: "kf-12", file: "/world/kf-12-tree.webp" },
-];
+export type SceneId = "hero" | "work" | "experience" | "about" | "education" | "achievements" | "resume" | "contact" | "family";
 
-/** A stop: where the camera rests and a section lives. `kf` = the keyframe index the camera rests on. */
-export type Stop = {
-  id: "hero" | "work" | "experience" | "about" | "education" | "achievements" | "resume" | "family" | "contact";
-  kf: number;
+export type Scene = {
+  id: SceneId;
+  file: string; // base name in public/mc
   place: string; // shown under the hotbar
-  slot: string; // hotbar tooltip
-  /** Light that falls on this stop's content, so it is lit like the scene around it. */
+  slot: string; // hotbar label
+  /** Scroll length of the section, in viewport heights (sections with more content grow, see sections). */
+  length: number;
+  /** Where the camera pushes in when leaving this scene (percent of frame). */
+  focus: Pt;
+  /** Camera while you scroll through the scene: [zoom, pan x, pan y] at the start and end (pan in frame fractions, + = image moves right/down). */
+  cam: { from: [number, number, number]; to: [number, number, number] };
+  /** Scene light (r,g,b) used to tint glows and highlights on the content. */
   light: string;
+  /** Empty surfaces in the picture, by name. */
+  surfaces: Record<string, Quad>;
 };
 
-export const stops: Stop[] = [
-  { id: "hero", kf: 0, place: "Overworld at sunrise", slot: "Overworld", light: "255,214,160" },
-  { id: "work", kf: 3, place: "The ore cave", slot: "Projects", light: "255,176,96" },
-  { id: "experience", kf: 4, place: "Side passage", slot: "Experience", light: "255,168,80" },
-  { id: "about", kf: 5, place: "The mine shaft", slot: "About", light: "255,190,120" },
-  { id: "education", kf: 7, place: "The library tower", slot: "Education", light: "255,220,170" },
-  { id: "achievements", kf: 8, place: "Desert village", slot: "Achievements", light: "255,196,130" },
-  { id: "resume", kf: 9, place: "A village house", slot: "Resume", light: "255,200,140" },
-  { id: "family", kf: 11, place: "The family", slot: "Family", light: "214,160,255" },
-  { id: "contact", kf: 12, place: "The giant tree", slot: "Contact", light: "255,210,140" },
+export const scenes: Scene[] = [
+  {
+    id: "hero", file: "kf-01-overworld", place: "Overworld at sunrise", slot: "Overworld", length: 1.6,
+    focus: [52, 55], light: "255,214,160", cam: { from: [1.02, 0, 0], to: [1.12, 0, 0.02] },
+    surfaces: { sky: [[18, 10], [82, 10], [82, 44], [18, 44]] },
+  },
+  {
+    id: "work", file: "sc-projects-wall", place: "The cave gallery", slot: "Projects", length: 2.4,
+    focus: [50, 47], light: "255,180,110", cam: { from: [1.05, 0, 0.04], to: [1.32, 0, 0.06] },
+    surfaces: { wall: [[32.5, 20], [67.5, 20], [69.5, 74], [30.5, 74]] },
+  },
+  {
+    id: "experience", file: "sc-experience-board", place: "The workshop", slot: "Experience", length: 1.8,
+    focus: [50, 50], light: "255,190,120", cam: { from: [1.04, 0, 0], to: [1.28, 0, 0.03] },
+    surfaces: { board: [[33.5, 37.5], [66.5, 37.5], [66.5, 62.5], [33.5, 62.5]] },
+  },
+  {
+    id: "about", file: "sc-about-wall", place: "The great wall", slot: "About", length: 2.2,
+    focus: [52, 40], light: "235,220,200", cam: { from: [1.03, 0, -0.02], to: [1.16, 0, 0.04] },
+    surfaces: {
+      portrait: [[29.8, 35], [41.6, 33.6], [41.2, 70.5], [30.2, 70.5]],
+      text: [[49.2, 33.6], [78.6, 40.2], [78.2, 69], [49, 71.4]],
+    },
+  },
+  {
+    id: "education", file: "sc-education-map", place: "The map room", slot: "Education", length: 1.9,
+    focus: [50, 50], light: "255,205,140", cam: { from: [1.03, 0, 0], to: [1.12, 0, 0.02] },
+    surfaces: { map: [[18.8, 21], [86, 21], [91.6, 77.6], [6, 77.6]] },
+  },
+  {
+    id: "achievements", file: "sc-achievements-hall", place: "The advancements hall", slot: "Achievements", length: 2.0,
+    focus: [50, 45], light: "255,200,120", cam: { from: [1.04, 0, 0], to: [1.26, 0, 0.04] },
+    surfaces: { wall: [[35.2, 23], [64.8, 23], [64.8, 67], [35.2, 67]] },
+  },
+  {
+    id: "resume", file: "kf-10-resume-room", place: "A village house", slot: "Resume", length: 1.6,
+    focus: [34, 60], light: "255,200,140", cam: { from: [1.03, 0, 0], to: [1.14, 0.02, 0] },
+    surfaces: { book: [[28, 57], [40, 55], [41, 63], [29, 66]], wall: [[46, 22], [60, 22], [60, 41], [46, 41]] },
+  },
+  {
+    id: "contact", file: "kf-12-tree", place: "The giant tree", slot: "Contact", length: 1.8,
+    focus: [40, 35], light: "255,210,140", cam: { from: [1.03, 0, 0], to: [1.1, 0, 0.03] },
+    surfaces: {},
+  },
+  {
+    id: "family", file: "sc-family-2k", place: "The family", slot: "Family", length: 1.6,
+    focus: [50, 55], light: "255,200,140", cam: { from: [1.1, 0, 0], to: [1.0, 0, 0] },
+    surfaces: {},
+  },
 ];
 
-/**
- * Places in the scenes where content can sit (percent of the 16:9 frame), in the order they fill up.
- * Add content in site.ts / projects.ts and it takes the next free place; overflow goes into a chest.
- */
-export const oreSlots = [ // kf-04: veins on the cave wall
-  { x: 38, y: 27 }, { x: 66, y: 24 }, { x: 25, y: 62 }, { x: 74, y: 64 }, { x: 50, y: 47 },
-];
-/** Ore per project (presentation only). Anything not listed is gold; the hackathon finalist is diamond. */
+/** Ore per project on the cave wall (presentation only). Not listed = gold. */
 export const projectOre: Record<string, "diamond" | "gold" | "emerald"> = { bolo: "diamond" };
-export const fruitSlots = [ // kf-12: hanging fruit in the canopy
-  { x: 20, y: 15 }, { x: 39, y: 19 }, { x: 51, y: 15 }, { x: 59, y: 31 }, { x: 81, y: 22 }, { x: 64, y: 41 },
-  { x: 29, y: 33 }, { x: 72, y: 12 }, { x: 46, y: 38 },
+
+/** Hanging fruit in the giant tree (kf-12), in the order social links take them. Overflow goes on the sign. */
+export const fruitSlots: Pt[] = [
+  [20, 15], [39, 19], [51, 15], [59, 31], [81, 22], [64, 41], [29, 33], [72, 12], [46, 38],
 ];
 
-/** Scroll lengths, in viewport heights. */
-export const DWELL_VH = 110; // resting at a stop
-export const VH_PER_SECOND = 13; // travelling: scroll per second of flight
-
-export type Timeline = { duration: number; times: number[] }; // times[k] = time of keyframe k in the video
-export const defaultTimeline: Timeline = {
-  duration: (keyframes.length - 1) * LEG_SECONDS,
-  times: keyframes.map((_, k) => k * LEG_SECONDS),
-};
+export const sceneSrc = (s: Scene) => ({
+  small: `/mc/${s.file}.webp`,
+  large: `/mc/${s.file}@2x.webp`,
+  depth: `/mc/d-${s.file}.webp`,
+});

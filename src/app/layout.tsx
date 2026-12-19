@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
-import { Google_Sans_Flex, Pixelify_Sans } from "next/font/google";
+import { Caveat, Google_Sans_Flex, Pixelify_Sans } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import { site } from "@/content/site";
@@ -34,6 +34,9 @@ const text = localFont({
 // Minecraft mode uses Google's own typeface (open source on Google Fonts as Google Sans Flex).
 const gsans = Google_Sans_Flex({ subsets: ["latin"], weight: "variable", variable: "--font-gsans", preload: false });
 
+// Minecraft-mode handwriting (notes, captions).
+const hand = Caveat({ subsets: ["latin"], weight: "variable", variable: "--font-hand", preload: false });
+
 // Block-world headings only (PLAN-002): not preloaded, so the normal site doesn't pay for it.
 const pixel = Pixelify_Sans({ subsets: ["latin"], weight: ["500", "700"], variable: "--font-pixel", preload: false });
 
@@ -44,7 +47,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${display.variable} ${text.variable} ${pixel.variable} ${gsans.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${display.variable} ${text.variable} ${pixel.variable} ${gsans.variable} ${hand.variable}`} suppressHydrationWarning>
       <head>
         <Script id="mode-boot" strategy="beforeInteractive">{modeBootScript}</Script>
       </head>

@@ -12,6 +12,74 @@
 
 ## Latest plan
 
+### PLAN-003 — Minecraft mode from high-quality stills: depth parallax, content carved into the scenes
+- **Created:** 2026-12-19 (Opus). Replaces the video journey of PLAN-002 / CHANGE-02 inside Minecraft mode.
+- **Status:** Executed 2026-12-19 (Opus 5.5) — awaiting the user's review; not merged into main, not pushed
+- **Change sets:** none yet
+- **Goal:** Minecraft mode (behind the creeper switch; normal mode untouched) becomes a scroll-driven journey through sharp 2K stills with depth parallax, cursor follow and depth-aware transitions. Every section's real content is fitted into a surface the image leaves empty for it. Built so new projects, jobs, CVs, contacts, achievements and schools slot in without layout work.
+
+#### 1. Why (from the video version)
+Video was 720p upscaled (pixelated) and the legs visibly switched. Stills from Nano Banana 3 at 2K (~2720 px) are sharper than 1080p; one stage blends scenes with no switching. Content was overlaid; now it is fitted to surfaces (perspective, carving, scene light).
+
+#### 2. Engine
+- Built on branch `minecraft-mode`, behind the existing switch. Keep mode store, switch, hotbar. Replace the video journey.
+- **Stage:** one fixed WebGL quad. Each scene = 2K still (WebP, 1920 and 2720 wide) + depth map. Scroll pins each scene; cursor follow = 2–3 % camera turn with depth parallax (near moves more), eased. Inside a scene the camera slowly dollies on scroll.
+- **Transitions:** camera pushes into scene A's focal point while B resolves far-to-near via its depth map, with a light bloom, slight motion blur and scene-coloured particles. Never a hard cut.
+- **Content spaces:** each scene names surfaces by their 4 corners (image %). Content is mapped onto them with a CSS homography (`matrix3d`), so it follows the wall's perspective. Styles: carved (inset shadow, texture, scene light), ink (blended into wood/paper), glow (signs, fruit). Fonts: Google Sans Flex; Caveat for handwriting.
+
+#### 3. Scenes (scroll order; every image leaves a clear empty surface for content)
+1. Hero: Overworld vista, wide sky for the name.
+2. Projects: torch-lit cave gallery with a huge flat dressed-stone wall. Grid / List toggle (stone buttons) like the normal site; grid = carved tiles (logo in item frame, title, summary, tech badges with real logos); list = carved rows. Click → Minecraft window with the full case study and screenshots in the Mac browser frame (`BrowserSlideshow`).
+3. Experience: village workshop with a big empty quest board. "Coming soon" carved now; later each job is a pinned notice opening a window.
+4. About: low-angle shot up at a huge wall split in two: portrait frame (placeholder) left, About text right; crowd of mobs seen from behind looking up. Skills as item slots along the wall base.
+5. Education: cartography room; a map with a path and a marker per school; each opens a parchment card. Distinct from achievements.
+6. Hackathons & MUNs: advancement-tree screen over a scene; framed icons joined by lines, "Advancement made!" toasts on scroll; click → window with details and the framed certificate (CHANGE-05 data).
+7. Resume: lectern room, data from `site.resumes` (primary + other versions); "Arriving soon" until one exists.
+8. Contact: the giant tree; links as glowing, swaying fruit and an email sign lit by the sunset.
+9. Ending: the family photo, regenerated at 2K from the user's photo, polaroid caption in handwriting.
+
+#### 4. Minecraft window
+One component: original 9-slice pixel border (no game textures), Google Sans title, handwriting notes, pop-in, Escape / outside click / Close, focus trap. Used by every click (projects, jobs, schools, achievements, resume).
+
+#### 5. Built to grow
+`site.ts` / `projects.ts` stay the source of truth for both modes. Projects: ~6 tiles per screen, then the wall continues and the camera pans; ore per project in `world.ts`. Experience: 6 notices, then pages. CVs: primary + list. Socials: 9 fruit slots, overflow onto a sign. Achievements / education: nodes and markers along planned paths (~8 each). New section = one scene entry + one component. `/mc-lab` (dev only) renders every scene with 1, 4, 8 and 20 items; `?mc-debug` outlines content spaces; unit tests for capacity/overflow rules.
+
+#### 6. Images
+Google Flow, Nano Banana 3, 2K, 16:9; 9 scenes + regenerated family photo; reuse a current keyframe only if its empty space fits. Watermark kept. Phones: each scene becomes a hero band with content below in Minecraft windows.
+
+#### 7. Quality bar
+Hero image first, next scene pre-decoded, < ~8 MB desktop, 60 fps (single shader), Lighthouse ≥ 90 in normal mode. All text real HTML, keyboard reachable, Minecraft focus rings, reduced motion = fades only, accessible dialogs. No Minecraft logo/font, own pixel borders, legal footer, watermark visible.
+
+#### 8. Build order (review after each phase)
+1. Engine (stage, depth parallax, cursor, transitions, content spaces, window, `/mc-lab`, tests). → Review
+2. Images + depth maps + content spaces. → Review the look
+3. Hero + Projects. → Review
+4. Experience, About, Education. → Review
+5. Achievements, Resume, Contact, family ending. → Review
+6. Polish (phones, reduced motion, performance, accessibility); merge into main only with the user's approval.
+
+#### Execution notes
+**Executed 2026-12-19 by Opus 5.5, all phases in one run** (the user said "save the plan, get started, and finish it", then left; so the per-phase review stops were skipped and everything is up for review together). Branch `minecraft-mode`; main untouched; nothing pushed.
+
+- **Images (Flow, Nano Banana 3, 2K):** new `sc-projects-wall`, `sc-experience-board`, `sc-about-wall` (two-panel wall + mob crowd from behind), `sc-education-map`, `sc-achievements-hall`, `sc-family-2k` (the user's family photo, regenerated sharper); reused `kf-01-overworld` (hero), `kf-10-resume-room`, `kf-12-tree`. Watermark kept.
+- **Depth maps:** made in Flow (Nano Banana, "white = near") instead of a local depth model: no new dependency or model download, and they line up well enough for subtle parallax. Flow saved them as new versions of the source images; both versions were downloaded. Sources (PNG) in `world-src/mc/` (git-ignored); web files in `public/mc/` (1920 + 2720 WebP, depth 1280): 4.6 MB total.
+- **Engine:** `src/lib/mcStage.ts` (one shader: cover-fit, camera zoom/pan, depth parallax from the cursor, hand-over = A pushes into its focus with radial blur while B resolves far→near via its depth map, light bloom and twinkling embers in B's light, vignette + grain); `src/components/mc/World.tsx` (scroll → scene, per-scene camera dolly, cursor follow, content layers that move with the same camera, arrive after the hand-over and leave before the next); `src/lib/quad.ts` (homography → CSS `matrix3d`) + `Surface` (content fitted to a 4-corner surface; type in `cqw` so it scales with the wall); `McWindow.tsx` (native dialog, original pixel-bevel frame, Escape/outside/Close, Lenis paused).
+- **Sections (`src/components/mc/sections.tsx`):** projects carved into the cave wall (Grid/List stone buttons, logos in item frames, ore per project, tech chips; tap → window with summary, links, problem, screenshots in the Mac browser frame (`BrowserSlideshow`), process, outcome, stack); experience burned into the quest board ("Coming soon"); About chiselled on the great wall with the portrait frame (placeholder) and skills as item slots; education as ink stops on the map (pins, current school blue; tap → window); achievements engraved in gold as an advancement row with "Advancement made!" toast (tap → window with the framed certificates from CHANGE-05); resume as ink on the lectern book + an oak sign (tap → window: versions or "email me"); contact as fruit in the tree + email sign; ending = the family photo with a handwritten caption and the legal line.
+- **Built to grow:** `CAPACITY` (4 project tiles / 6 list rows per wall page, 6 notices, 8 map stops, 8 advancements); extra pages advance as you scroll through the scene (and ◀ ▶ buttons); scenes with more content get more scroll (`sceneLength`); new `site.resumes`; socials overflow from fruit onto the sign; `projectOre` per project.
+- **Phones:** `MobileWorld.tsx` (picture band + Minecraft panel per scene, same windows, hotbar wired).
+- **Fonts:** Google Sans Flex; Caveat for handwriting.
+- **Fixes found while checking:** padding in `cqw` on the surface itself measured the viewport (portrait frame was 18 px wide) → inner box; projects lettering switched to pale chiselled (dark carve was unreadable on that darker stone); shader hash made ember lines → better hash; switching back to normal left the hero's pixel name blank → the switch fires a resize after returning.
+- **Removed from the branch:** the video journey (`journey/`, `build-journey.mjs`, `public/world/`, 80+ MB). Prompts kept in `world-src/PROMPTS.md`.
+- **Deviations:** `/mc-lab` and unit tests were not built (no test runner in the project; would add a dependency); `?mc-debug` outlines the surfaces instead. Depth maps from Flow, not a local model (above).
+- **Verified (1440×900 and 375×812, in the in-app browser):** every scene, the project window, phone layout, the mid-hand-over look, normal↔Minecraft round trip; type-check, eslint and `next build` clean. **Not verified:** reduced motion, Lighthouse/performance numbers, other browsers, real extra content in the overflow states.
+
+#### Changes to PLAN-003
+_Change sets are smaller edits to this plan after it was built. "Execute latest changes" runs only the change sets below whose status is "Ready — not executed", oldest first._
+
+---
+
+## Plan history
+
 ### PLAN-002 — Block World: the portfolio as a journey through a shader-lit block world
 - **Created:** 2026-12-19 (Opus)
 - **Status:** Phase 1 executed 2026-12-19 (Opus 5.5) — awaiting UI review; phases 2–6 not started
@@ -172,10 +240,6 @@ _Executed 2026-12-19 by Opus 5.5 (in progress until the user reviews the full fl
 - **Replaced:** the Phase 1 scene-per-section stage (`WorldStage`, `worldStage.ts`) and the Resume/Family stub sections.
 - **Sizes:** `journey.mp4` 60 MB (1920×1080, CRF 27, keyframe every 24 frames), `journey-540.mp4` 19 MB. A first pass at keyframe-every-6 was 222 MB: too heavy for the web.
 - **Verified:** all 11 joins checked frame by frame (frames either side of each seam match); in the browser the video loads at 1920×1080, the hotbar flies the camera (Projects lands on the ore wall at 23.9 s, Education on the tower at 55.7 s); type-check, eslint and `next build` clean. Fixed: hotbar key handler crashed when the key event target was not an element. Not verified: phones, reduced motion, slow connections, the overflow states (chest, experience list, several CVs) with real extra content.
-
----
-
-## Plan history
 
 ### PLAN-001 — Portfolio v1: dark cinematic build with placeholders
 - **Created:** 2026-12-09 (Opus). Amended same day, before execution: smoothness rules (section 7), fonts already in place, `.gitignore` merge.

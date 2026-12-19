@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { stops as scenes } from "@/content/world";
+import { scenes } from "@/content/world";
 import { flyTo, useActivePlace } from "@/lib/worldNav";
 import PixelIcon, { type PixelArt } from "./PixelIcon";
 
