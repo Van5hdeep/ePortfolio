@@ -55,6 +55,9 @@ export const site = {
   ] as Social[],
   // Empty on purpose: the Experience section shows "Coming Soon" until entries are added.
   experience: [] as { company: string; role: string; years: string; line: string }[],
+  // Resume / CV versions, newest first. Empty until the user sends one: the resume stop then says "arriving soon".
+  // `file` lives in public/resume/ (e.g. "/resume/vanshdeep-mishra-cv.pdf"); `primary` marks the default download.
+  resumes: [] as { label: string; file: string; updated: string; primary?: boolean }[],
   aboutHeading: "Hi, I'm Vanshdeep",
   about: [
     "I'm a second-year Computer Science student at Polaris School of Technology, specialising in AI and machine learning. I like building things, and most of what I know about AI and software I learned by trying to ship a real product with it.",

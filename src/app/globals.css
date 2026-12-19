@@ -183,3 +183,91 @@ html.intro-hide [data-intro-hide] { opacity: 0; }
 
 /* Reserve the scrollbar width so locking scroll during the intro never resizes the layout (the name would re-sample) */
 html { scrollbar-gutter: stable; }
+
+/* ---------- Block-world mode (PLAN-002 / CHANGE-01) ---------- */
+html[data-mode="block"] [data-normal-only],
+html[data-mode="block"] .backdrop { display: none !important; }
+.font-pixel { font-family: var(--font-pixel), ui-monospace, monospace; }
+.pixel-shadow { text-shadow: 0.08em 0.08em 0 rgba(20, 20, 28, 0.55); }
+
+/* Entering the world: the scene resolves out of a soft, zoomed blur, like a world loading in. */
+.world-in { animation: world-in 1.8s cubic-bezier(.2, .7, .2, 1) both; }
+.world-leave { animation: world-out 0.55s ease-in both; }
+@keyframes world-in {
+  from { opacity: 0; transform: scale(1.14); filter: blur(18px) saturate(1.6) brightness(1.4); }
+  60% { opacity: 1; }
+  to { opacity: 1; transform: scale(1); filter: blur(0) saturate(1) brightness(1); }
+}
+@keyframes world-out { to { opacity: 0; transform: scale(1.06); filter: blur(10px); } }
+@media (prefers-reduced-motion: reduce) {
+  .world-in { animation: none; }
+  .world-leave { animation: none; opacity: 0; }
+}
+
+/* ---------- The journey (PLAN-002 / CHANGE-02): content lit and placed inside the scene ---------- */
+.journey { font-family: var(--font-gsans), "Google Sans", ui-sans-serif, system-ui, sans-serif; color: #f7f1ea; }
+.journey-grade {
+  background:
+    radial-gradient(ellipse 75% 70% at 50% 45%, transparent 55%, rgba(8, 6, 4, 0.55) 100%),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.18), transparent 22%, transparent 78%, rgba(0, 0, 0, 0.3));
+}
+.j-title { font-weight: 650; letter-spacing: -0.02em; line-height: 0.95; text-shadow: 0 2px 30px rgba(var(--light), 0.45), 0 1px 2px rgba(0, 0, 0, 0.45); }
+.j-heading { font-weight: 600; font-size: clamp(1.8rem, 3.2vw, 3.4rem); letter-spacing: -0.015em; line-height: 1; text-shadow: 0 0 28px rgba(var(--light), 0.4), 0 2px 6px rgba(0, 0, 0, 0.6); }
+.j-sub { display: block; margin-top: 0.4em; font-size: 0.32em; font-weight: 450; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.8; }
+.j-kicker { font-size: 0.72rem; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(var(--light), 0.95); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
+.j-body { color: rgba(250, 244, 236, 0.9); text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65); }
+.j-card-title { font-weight: 600; font-size: clamp(1.1rem, 1.6vw, 1.6rem); line-height: 1.1; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6); }
+/* panels read as lit glass in the scene: they take the scene's light on their edge and cast a soft glow */
+.j-panel, .j-ore {
+  border-radius: 14px; padding: 1rem 1.1rem;
+  background: linear-gradient(160deg, rgba(24, 18, 13, 0.58), rgba(14, 11, 9, 0.42));
+  backdrop-filter: blur(10px) saturate(1.25); -webkit-backdrop-filter: blur(10px) saturate(1.25);
+  border: 1px solid rgba(var(--light), 0.26);
+  box-shadow: 0 0 48px rgba(var(--light), 0.13), 0 18px 40px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.j-ore-diamond { --light: 110, 232, 236; }
+.j-ore-gold { --light: 255, 196, 70; }
+.j-ore { box-shadow: 0 0 60px rgba(var(--light), 0.22), 0 18px 40px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.1); }
+.j-btn { border-radius: 999px; padding: 0.32rem 0.8rem; background: rgba(var(--light), 0.92); color: #140e08; font-weight: 600; }
+.j-btn-ghost { background: rgba(255, 255, 255, 0.08); color: #fff; border: 1px solid rgba(255, 255, 255, 0.22); font-weight: 500; }
+.j-btn:hover { filter: brightness(1.1); }
+.j-chip { font-size: 0.72rem; padding: 0.2rem 0.55rem; border-radius: 6px; background: rgba(20, 14, 9, 0.55); border: 1px solid rgba(var(--light), 0.25); color: rgba(255, 240, 220, 0.92); }
+/* text burned into wood and written in ink: blends with the texture under it */
+.j-sign { color: #2a1607; mix-blend-mode: multiply; text-shadow: 0 1px 0 rgba(255, 220, 170, 0.25); font-family: var(--font-pixel), monospace; }
+.j-ink { color: #2b1d12; mix-blend-mode: multiply; font-style: italic; font-weight: 600; }
+.j-adv { display: inline-block; font-size: 0.68rem; font-weight: 600; color: #ffe066; letter-spacing: 0.06em; }
+/* fruit in the tree: glowing orbs that sway on their stems */
+.j-fruit { position: absolute; transform: translate(-50%, -50%); display: grid; justify-items: center; gap: 6px; animation: sway 4.5s ease-in-out infinite; transform-origin: 50% -40%; }
+.j-fruit:nth-of-type(2n) { animation-duration: 5.2s; animation-delay: -1.3s; }
+.j-fruit-orb {
+  display: grid; place-items: center; width: clamp(38px, 3.6vw, 56px); aspect-ratio: 1; border-radius: 50%; color: #2a1404;
+  background: radial-gradient(circle at 35% 30%, #fff6cf, #ffc24a 45%, #d9761c 100%);
+  box-shadow: 0 0 24px 6px rgba(255, 190, 80, 0.55), 0 0 60px 16px rgba(255, 170, 60, 0.25);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.j-fruit:hover .j-fruit-orb, .j-fruit:focus-visible .j-fruit-orb { transform: scale(1.18); box-shadow: 0 0 34px 10px rgba(255, 200, 90, 0.75), 0 0 80px 24px rgba(255, 170, 60, 0.35); }
+.j-fruit-label { font-size: 0.75rem; font-weight: 600; opacity: 0; transition: opacity 0.2s; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8); }
+.j-fruit:hover .j-fruit-label, .j-fruit:focus-visible .j-fruit-label { opacity: 1; }
+@keyframes sway { 0%, 100% { transform: translate(-50%, -50%) rotate(-3deg); } 50% { transform: translate(-50%, -50%) rotate(3deg); } }
+.j-email { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; }
+.j-legal { font-size: 0.68rem; color: rgba(255, 255, 255, 0.6); white-space: nowrap; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7); }
+@media (prefers-reduced-motion: reduce) { .j-fruit { animation: none; } }
+
+/* Hotbar */
+.hotbar {
+  position: fixed; left: 50%; bottom: 14px; z-index: 55; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  transition: opacity .4s ease, transform .4s ease;
+}
+.hotbar-quiet { opacity: 0.25; transform: translateX(-50%) translateY(6px); }
+.hotbar:hover, .hotbar:focus-within { opacity: 1; transform: translateX(-50%); }
+.hotbar ol { background: rgba(20, 20, 24, 0.72); border: 2px solid rgba(0, 0, 0, 0.6); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.12); padding: 3px; gap: 3px; }
+.hotbar-slot {
+  position: relative; display: grid; place-items: center; width: 46px; height: 46px;
+  background: rgba(139, 139, 139, 0.35); box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.45), inset -2px -2px 0 rgba(255, 255, 255, 0.12);
+}
+.hotbar-slot:hover { background: rgba(170, 170, 170, 0.45); }
+.hotbar-slot-on { outline: 3px solid #f2f2f2; outline-offset: 1px; z-index: 1; }
+.hotbar-key { position: absolute; right: 3px; bottom: 1px; font: 600 10px var(--font-pixel), monospace; color: #fff; text-shadow: 1px 1px 0 #000; }
+.hotbar-label { font: 500 14px var(--font-pixel), monospace; color: #fff; text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.6); }
+@media (max-width: 520px) { .hotbar-slot { width: 34px; height: 34px; } .hotbar-slot svg { width: 20px; height: 20px; } }

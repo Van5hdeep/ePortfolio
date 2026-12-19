@@ -4,6 +4,7 @@ import { OrthographicCamera, View } from "@react-three/drei";
 import * as THREE from "three";
 import HeroLight from "./HeroLight";
 import NamePixels from "./NamePixels";
+import { useMode } from "@/lib/mode";
 
 export type HeroState = {
   pointer: { x: number; y: number; inside: boolean; cx: number; cy: number; touch: boolean }; // x/y: view-local px; cx/cy: viewport px
@@ -20,6 +21,7 @@ export type PulseShared = {
 };
 
 export default function HeroScene({ g, mobile }: { g: React.RefObject<HeroState>; mobile: boolean }) {
+  const mode = useMode(); // block-world mode has its own scenery: no cursor light
   // Pulse state shared by the background light and the name pixels.
   const pulse = useMemo<PulseShared>(
     () => ({ uPulseOrigin: { value: new THREE.Vector2(-1e5, -1e5) }, uPulseLocal: { value: new THREE.Vector2(-1e5, -1e5) }, uPulseStart: { value: -100 } }),
@@ -29,7 +31,7 @@ export default function HeroScene({ g, mobile }: { g: React.RefObject<HeroState>
     <View className="absolute inset-0">
       <OrthographicCamera makeDefault position={[0, 0, 100]} near={0.1} far={1000} />
       <Suspense fallback={null}>
-        <HeroLight g={g} pulse={pulse} />
+        {mode === "normal" && <HeroLight g={g} pulse={pulse} />}
         <NamePixels g={g} mobile={mobile} pulse={pulse} />
       </Suspense>
     </View>
