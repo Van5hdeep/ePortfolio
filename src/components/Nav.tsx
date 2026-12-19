@@ -44,6 +44,7 @@ export default function Nav() {
               {n.label}
             </Link>
           ))}
+          {site.resumes[0] && <a href={site.resumes[0].file} target="_blank" rel="noopener noreferrer" className="text-sm text-muted hover:text-fg transition-colors">Resume ↗</a>}
         </nav>
         <button
           type="button"
@@ -69,6 +70,7 @@ export default function Nav() {
             {n.label}
           </Link>
         ))}
+        {site.resumes[0] && <a href={site.resumes[0].file} target="_blank" rel="noopener noreferrer" className="font-display text-5xl font-semibold">Resume ↗</a>}
       </div>
     </>
   );

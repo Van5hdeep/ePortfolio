@@ -25,3 +25,15 @@ export function flyTo(id: string) {
   if (lenis) lenis.scrollTo(y, { duration: reduced ? 0 : 2.4, immediate: reduced });
   else window.scrollTo({ top: y, behavior: reduced ? "auto" : "smooth" });
 }
+
+/** Click-to-zoom on a wall: the camera pushes in on the scene's `zoom` target and eases back out. */
+let zoomed: { scene: string; key: string } | null = null;
+const zoomSubs = new Set<() => void>();
+export const getZoomScene = () => zoomed;
+export const setZoomScene = (z: { scene: string; key: string } | null) => {
+  if (z?.scene === zoomed?.scene && z?.key === zoomed?.key) return;
+  zoomed = z;
+  zoomSubs.forEach((s) => s());
+};
+export const useZoomScene = () =>
+  useSyncExternalStore((cb) => { zoomSubs.add(cb); return () => zoomSubs.delete(cb); }, () => zoomed, () => null);

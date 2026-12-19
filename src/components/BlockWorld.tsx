@@ -8,6 +8,7 @@ import { useCaps } from "@/lib/caps";
 const World = dynamic(() => import("./mc/World"), { ssr: false });
 const MobileWorld = dynamic(() => import("./mc/MobileWorld"), { ssr: false });
 const Hotbar = dynamic(() => import("./Hotbar"), { ssr: false });
+const AudioControls = dynamic(() => import("./AudioControls"), { ssr: false });
 
 export default function BlockWorld() {
   const mode = useMode();
@@ -18,6 +19,7 @@ export default function BlockWorld() {
     <div className="world-enter-wrap">
       {caps.mobile ? <MobileWorld /> : <World />}
       <Hotbar />
+      <AudioControls />
     </div>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { setZoomScene, useZoomScene } from "@/lib/worldNav";
 import { site, mailIcon, type Achievement } from "@/content/site";
 import { projects, type Project } from "@/content/projects";
 import { tech, type Tech, type TechId } from "@/content/tech";
@@ -71,7 +72,6 @@ export function ProjectWindow({ p, onClose }: { p: Project | null; onClose: () =
           <div className="flex flex-wrap gap-2">
             {p.links.live && <a href={p.links.live} target="_blank" rel="noopener noreferrer" className="mc-btn">Live site ↗</a>}
             <a href={p.links.repo} target="_blank" rel="noopener noreferrer" className="mc-btn">Code ↗</a>
-            <Link href={`/work/${p.slug}`} className="mc-btn">Full case study →</Link>
           </div>
           <section><h3 className="mc-h3">The problem</h3><p className="leading-relaxed">{p.problem}</p></section>
           {p.slides.length > 0 && (
@@ -220,30 +220,51 @@ function Experience({ scene }: { scene: Scene }) {
 
 /* ---------------------------------------------------------------- About */
 function About({ scene }: { scene: Scene }) {
+  const zs = useZoomScene();
+  const zoomKey = zs?.scene === "about" ? zs.key : null;
+  const zoomed = zoomKey !== null;
+  const toggle = (key: string) => setZoomScene(zoomKey === key ? null : { scene: "about", key });
+  // zoom back out on Escape or when the visitor scrolls away
+  useEffect(() => {
+    if (!zoomed) return;
+    const y0 = window.scrollY;
+    const out = () => setZoomScene(null);
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && out();
+    const onScroll = () => Math.abs(window.scrollY - y0) > 40 && out();
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => { window.removeEventListener("keydown", onKey); window.removeEventListener("scroll", onScroll); };
+  }, [zoomed]);
+  useEffect(() => () => setZoomScene(null), []);
   return (
     <>
-      <Surface quad={scene.surfaces.portrait} className="mc-portrait grid place-items-center p-[6cqw]" label="Portrait">
-        <div className="mc-portrait-frame grid h-full w-full place-items-center">
-          <p className="mc-hand text-center text-[9cqw] leading-tight">Portrait<br />coming soon</p>
+      {/* the portrait panel holds the tech stack for now; the portrait itself goes on the first page later */}
+      <Surface quad={scene.surfaces.portrait} className="mc-portrait p-[3cqw]" label="Tech stack" onClick={() => toggle("stack")}>
+        <div className="flex h-full w-full -translate-x-[4.5cqw] flex-col">
+          <p className="mc-kicker text-center text-[9cqw]">Tech stack</p>
+          <ul className="mt-[5cqw] grid flex-1 grid-cols-4 content-start gap-[2.4cqw]" aria-label="Skills">
+            {site.skills.map((id) => {
+              const t: Tech | undefined = tech[id];
+              return (
+                <li key={id} className="flex flex-col items-center gap-[1cqw]" title={t?.label ?? id}>
+                  <span className="mc-slot !h-auto !w-full aspect-square">
+                    {t?.icon ? <BrandIcon icon={t.icon} className="size-[58%]" /> : <span className="text-[6cqw] font-semibold">{(t?.label ?? id).slice(0, 2)}</span>}
+                  </span>
+                  {zoomKey === "stack" ? <span className="block w-full overflow-hidden text-ellipsis whitespace-nowrap text-center text-[3.7cqw] leading-none">{(t?.label ?? id).split(" ")[0]}</span> : <span className="sr-only">{t?.label ?? id}</span>}
+                </li>
+              );
+            })}
+          </ul>
+          {zoomKey !== "stack" && <span className="mc-hand mt-[2cqw] block text-center text-[7cqw] opacity-80">Click to zoom in</span>}
         </div>
       </Surface>
-      <Surface quad={scene.surfaces.text} className="mc-chiselled flex flex-col p-[3.2cqw]" label="About">
-        <p className="mc-kicker text-[2.2cqw]">About</p>
-        <h2 className="mc-chisel-title text-[6.2cqw]">{site.aboutHeading}</h2>
-        <div className="mt-[1.6cqw] space-y-[1.4cqw] text-[2.35cqw] leading-[1.5]">
+      <Surface quad={scene.surfaces.text} className="mc-chiselled relative flex flex-col px-[3.2cqw] pb-[3cqw] pt-[2.2cqw]" label="About" onClick={() => toggle("text")}>
+        <span className="mc-hand absolute right-[2.4cqw] top-[1.4cqw] text-[3cqw] opacity-90">{zoomKey === "text" ? "Click to zoom out" : "Click to zoom in"}</span>
+        <p className="mc-kicker text-[2.6cqw]">About</p>
+        <h2 className="mc-chisel-title text-[7.4cqw]">{site.aboutHeading}</h2>
+        <div className="mt-[1.4cqw] space-y-[1.5cqw] text-[2.75cqw] leading-[1.4]">
           {site.about.map((para) => <p key={para.slice(0, 24)}>{para}</p>)}
         </div>
-        <ul className="mt-auto flex flex-wrap gap-[0.5cqw] pt-[1.4cqw]" aria-label="Skills">
-          {site.skills.map((id) => {
-            const t: Tech | undefined = tech[id];
-            return (
-              <li key={id} className="mc-slot" title={t?.label ?? id}>
-                {t?.icon ? <BrandIcon icon={t.icon} className="size-[2.4cqw]" /> : <span className="text-[1cqw] font-semibold">{(t?.label ?? id).slice(0, 2)}</span>}
-                <span className="sr-only">{t?.label ?? id}</span>
-              </li>
-            );
-          })}
-        </ul>
       </Surface>
     </>
   );
@@ -301,32 +322,23 @@ function Achievements({ scene }: { scene: Scene }) {
   const [open, setOpen] = useState<Achievement | null>(null);
   const list = site.achievements.slice(0, CAPACITY.advancements);
   const unlocked = (i: number) => p > 0.04 + (i / Math.max(list.length, 1)) * 0.4;
-  const latest = [...list].reverse().find((_, j) => unlocked(list.length - 1 - j));
   return (
     <>
-      <Surface quad={scene.surfaces.wall} className="mc-engraved flex flex-col p-[3.4cqw]" label="Hackathons and MUNs">
-        <p className="mc-kicker text-[2.2cqw]">Advancements</p>
-        <h2 className="mc-engrave-title text-[6.4cqw]">Hackathons &amp; MUNs</h2>
+      <Surface quad={scene.surfaces.wall} className="mc-engraved flex flex-col p-[3.4cqw]" label="Achievements">
+        <h2 className="mc-engrave-title text-[6.4cqw]">Achievements</h2>
         <ol className="relative mt-[5cqw] flex flex-1 flex-wrap items-start justify-center gap-x-[6cqw] gap-y-[3cqw]">
-          {list.length > 1 && <span aria-hidden="true" className="mc-adv-line absolute left-[18%] right-[18%] top-[7cqw]" />}
           {list.map((a, i) => (
             <li key={a.id} className={`mc-adv ${unlocked(i) ? "is-on" : ""} w-[30%]`}>
               <button type="button" onClick={() => setOpen(a)} className="flex w-full flex-col items-center text-center">
                 <span className="mc-adv-frame text-[6cqw]" aria-hidden="true">{a.kind === "Hackathon" ? "⚑" : "✦"}</span>
                 <span className="mt-[1.4cqw] text-[3cqw] font-semibold leading-tight">{a.title}</span>
                 <span className="mc-kicker text-[1.7cqw]">{a.result} · {a.year}</span>
-                <span className="mc-hand mt-[0.4cqw] text-[2.6cqw] opacity-85">Open the advancement</span>
+                <span className="mc-hand mt-[0.4cqw] text-[2.6cqw] opacity-85">Open the achievement</span>
               </button>
             </li>
           ))}
         </ol>
       </Surface>
-      {latest && (
-        <div key={latest.id} className="mc-toast absolute right-[18%] top-[14%]" role="status">
-          <p className="text-[0.72rem] font-semibold text-[#ffe066]">Advancement made!</p>
-          <p className="text-[0.85rem] text-white">{latest.title}</p>
-        </div>
-      )}
       <McWindow open={!!open} onClose={() => setOpen(null)} title={open?.title ?? ""} kicker={open ? `${open.org} · ${open.kind} · ${open.dates}` : undefined} wide>
         {open && (
           <div className="space-y-5">
@@ -348,29 +360,25 @@ function Resume({ scene }: { scene: Scene }) {
   const main = all.find((r) => r.primary) ?? all[0];
   return (
     <>
-      <Surface quad={scene.surfaces.book} className="grid place-items-center">
-        <p className="mc-ink-title -rotate-2 text-[9cqw]">{main ? main.label : "My resume"}</p>
-      </Surface>
       <Surface quad={scene.surfaces.wall} className="mc-sign flex flex-col p-[6cqw]" label="Resume">
         <p className="mc-kicker text-[4.4cqw]">Resume</p>
         <h2 className="mc-sign-title text-[13cqw]">My CV</h2>
         <p className="mt-[2cqw] text-[5.2cqw] leading-snug">{main ? `${main.label} · updated ${main.updated}` : "Arriving soon. It will rest on this lectern, ready to read or download."}</p>
-        <button type="button" onClick={() => setOpen(true)} className="mc-stone-btn mt-auto self-start text-[5cqw]">{main ? "Open" : "Notify me"}</button>
+        {/* the PDF opens inside the site, in a Minecraft window */}
+        <div className="mt-auto flex gap-[2cqw]">
+          {main
+            ? <>
+                <button type="button" onClick={() => setOpen(true)} className="mc-stone-btn self-start text-[5cqw]">Open</button>
+                <a href={main.file} download className="mc-stone-btn self-start text-[5cqw]">Download</a>
+              </>
+            : <a href={`mailto:${site.email}`} className="mc-stone-btn self-start text-[5cqw]">Email me</a>}
+        </div>
       </Surface>
-      <McWindow open={open} onClose={() => setOpen(false)} title="Resume" kicker={main ? `${all.length} version${all.length > 1 ? "s" : ""}` : "Arriving soon"}>
-        {main ? (
-          <ul className="space-y-2">
-            {all.map((r) => (
-              <li key={r.file} className="mc-inset flex flex-wrap items-center justify-between gap-2 p-3">
-                <span><strong>{r.label}</strong> <span className="opacity-70">· {r.updated}{r === main ? " · main" : ""}</span></span>
-                <span className="flex gap-2"><a className="mc-btn" href={r.file} target="_blank" rel="noopener noreferrer">Read</a><a className="mc-btn" href={r.file} download>Download</a></span>
-              </li>
-            ))}
-          </ul>
-        ) : (
+      <McWindow open={open} onClose={() => setOpen(false)} title="My CV" kicker={main ? `${main.label} · updated ${main.updated}` : undefined} wide>
+        {main && (
           <div className="space-y-3">
-            <p className="leading-relaxed">My resume isn&apos;t up yet. Until it is, the quickest way to reach me is email.</p>
-            <a className="mc-btn inline-block" href={`mailto:${site.email}`}>Email {site.email}</a>
+            <iframe src={`${main.file}#view=FitH&pagemode=none`} title={main.label} className="h-[68vh] w-full border-0 bg-[#3a3a3a]" />
+            <a href={main.file} download className="mc-btn">Download</a>
           </div>
         )}
       </McWindow>
@@ -418,10 +426,6 @@ function Contact() {
 function Family() {
   return (
     <>
-      <div className="mc-polaroid-caption absolute left-[11%] top-[10%] -rotate-3 text-left">
-        <p className="mc-hand text-[clamp(1.8rem,3vw,3rem)]">The family</p>
-        <p className="mc-hand text-[clamp(1.1rem,1.6vw,1.6rem)] opacity-90">I play a lot, and they&apos;re all my friends.</p>
-      </div>
       <p className="mc-legal absolute bottom-[3%] right-[10%] max-w-[300px] whitespace-normal text-right">© 2026 {site.name}. Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</p>
     </>
   );

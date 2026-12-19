@@ -17,6 +17,8 @@ uniform vec3 camA, camB;          // zoom, pan x, pan y (scene-rect fractions, +
 uniform vec2 focusA;              // where A pushes in (image uv, +y = up)
 uniform vec2 uMouse;              // -1..1, +y = down
 uniform vec3 lightB;
+uniform vec2 uRes;                // drawing buffer size in pixels
+uniform float uSharp;             // unsharp-mask strength (more while zoomed in)
 varying vec2 vUv;
 
 float hash(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
@@ -47,6 +49,11 @@ void main(){
   vec3 col;
   if (m <= 0.0001) {
     col = sampleA(uv, camA);
+    if (uSharp > 0.001) {
+      vec2 px = 1.0 / uRes;
+      vec3 n = sampleA(uv + vec2(px.x, 0.0), camA) + sampleA(uv - vec2(px.x, 0.0), camA) + sampleA(uv + vec2(0.0, px.y), camA) + sampleA(uv - vec2(0.0, px.y), camA);
+      col = clamp(col + uSharp * (col - n * 0.25), 0.0, 1.0);
+    }
   } else {
     // A: push in towards its focus with a radial blur that grows with speed
     vec3 a = vec3(0.0);
@@ -81,7 +88,7 @@ export type StageScene = { large: string; small: string; depth: string; focus: [
 export type StageFrame = {
   a: number; b: number; mix: number;
   camA: [number, number, number]; camB: [number, number, number];
-  mouse: [number, number]; time: number;
+  mouse: [number, number]; time: number; sharp?: number;
 };
 
 export function createMcStage(canvas: HTMLCanvasElement, list: StageScene[], opts: { reduced: boolean; hiDpi: boolean }) {
@@ -95,7 +102,7 @@ export function createMcStage(canvas: HTMLCanvasElement, list: StageScene[], opt
     dA: { value: blank as THREE.Texture }, dB: { value: blank as THREE.Texture },
     hasDA: { value: 0 }, hasDB: { value: 0 }, uMix: { value: 0 }, uTime: { value: 0 }, uReduced: { value: opts.reduced ? 1 : 0 },
     uScale: { value: new THREE.Vector2(1, 1) }, camA: { value: new THREE.Vector3(1, 0, 0) }, camB: { value: new THREE.Vector3(1, 0, 0) },
-    focusA: { value: new THREE.Vector2(0.5, 0.5) }, uMouse: { value: new THREE.Vector2() }, lightB: { value: new THREE.Vector3(255, 220, 180) },
+    focusA: { value: new THREE.Vector2(0.5, 0.5) }, uMouse: { value: new THREE.Vector2() }, lightB: { value: new THREE.Vector3(255, 220, 180) }, uRes: { value: new THREE.Vector2(1, 1) }, uSharp: { value: 0 },
   };
   const mat = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: u, depthTest: false, depthWrite: false });
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat);
@@ -106,7 +113,8 @@ export function createMcStage(canvas: HTMLCanvasElement, list: StageScene[], opt
 
   const loader = new THREE.TextureLoader();
   const cache = new Map<number, Tex>();
-  const big = window.innerWidth * Math.min(window.devicePixelRatio, 2) > 2000;
+  // the 2720px picture on any desktop-size screen (zooming into a wall needs the detail); phones get the small one
+  const big = window.innerWidth * Math.min(window.devicePixelRatio, 2) > 1000;
   const prep = (t: THREE.Texture) => { t.colorSpace = THREE.NoColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; return t; };
   const load = (i: number): Tex => {
     let t = cache.get(i);
@@ -126,6 +134,7 @@ export function createMcStage(canvas: HTMLCanvasElement, list: StageScene[], opt
     const w = canvas.clientWidth, h = canvas.clientHeight;
     renderer.setSize(w, h, false);
     size.w = w; size.h = h;
+    renderer.getDrawingBufferSize(u.uRes.value);
     const A = 16 / 9, sw = w / h > A ? w : h * A, sh = w / h > A ? w / A : h;
     u.uScale.value.set(w / sw, h / sh);
   };
@@ -138,6 +147,7 @@ export function createMcStage(canvas: HTMLCanvasElement, list: StageScene[], opt
     u.tA.value = A.img ?? blank; u.dA.value = A.depth ?? blank; u.hasDA.value = A.depth ? 1 : 0;
     u.tB.value = B.img ?? blank; u.dB.value = B.depth ?? blank; u.hasDB.value = B.depth ? 1 : 0;
     u.uMix.value = f.mix;
+    u.uSharp.value = f.sharp ?? 0;
     u.camA.value.set(...f.camA); u.camB.value.set(...f.camB);
     const fa = list[f.a].focus;
     u.focusA.value.set(fa[0] / 100, 1 - fa[1] / 100);

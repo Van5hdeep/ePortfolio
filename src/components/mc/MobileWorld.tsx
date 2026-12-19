@@ -127,8 +127,6 @@ export default function MobileWorld() {
     ),
     family: (
       <>
-        <p className="mc-hand text-3xl text-[#ffe9a8]">The family</p>
-        <p className="mc-hand text-xl">I play a lot, and they&apos;re all my friends.</p>
         <p className="mt-6 text-[0.7rem] opacity-70">© 2026 {site.name}. Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</p>
       </>
     ),

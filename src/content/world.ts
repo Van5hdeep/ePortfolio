@@ -26,6 +26,8 @@ export type Scene = {
   cam: { from: [number, number, number]; to: [number, number, number] };
   /** Scene light (r,g,b) used to tint glows and highlights on the content. */
   light: string;
+  /** Click-to-zoom: the point (percent of frame) to centre on and the camera zoom to reach. */
+  zoom?: Record<string, { at: Pt; scale: number }>;
   /** Empty surfaces in the picture, by name. */
   surfaces: Record<string, Quad>;
 };
@@ -48,10 +50,12 @@ export const scenes: Scene[] = [
   },
   {
     id: "about", file: "sc-about-wall", place: "The great wall", slot: "About", length: 2.2,
-    focus: [52, 40], light: "235,220,200", cam: { from: [1.03, 0, -0.02], to: [1.16, 0, 0.04] },
+    focus: [50, 52], light: "235,220,200", cam: { from: [1.02, 0, 0], to: [1.1, 0, 0.02] },
+    zoom: { text: { at: [62.7, 54.1], scale: 2.5 }, stack: { at: [31, 54.9], scale: 2.5 } }, // each panel can fill the screen
+    // corners measured on the 2000×1125 picture, just inside the stone frames (the pillars lean a little with the camera)
     surfaces: {
-      portrait: [[29.8, 35], [41.6, 33.6], [41.2, 70.5], [30.2, 70.5]],
-      text: [[49.2, 33.6], [78.6, 40.2], [78.2, 69], [49, 71.4]],
+      portrait: [[27.6, 41.1], [35.3, 41.1], [34.75, 68.8], [26.3, 68.8]],
+      text: [[49.8, 41.2], [74.65, 41.2], [76.4, 66.2], [49.8, 66.2]],
     },
   },
   {
@@ -60,7 +64,7 @@ export const scenes: Scene[] = [
     surfaces: { map: [[18.8, 21], [86, 21], [91.6, 77.6], [6, 77.6]] },
   },
   {
-    id: "achievements", file: "sc-achievements-hall", place: "The advancements hall", slot: "Achievements", length: 2.0,
+    id: "achievements", file: "sc-achievements-hall", place: "The achievements hall", slot: "Achievements", length: 2.0,
     focus: [50, 45], light: "255,200,120", cam: { from: [1.04, 0, 0], to: [1.26, 0, 0.04] },
     surfaces: { wall: [[35.2, 23], [64.8, 23], [64.8, 67], [35.2, 67]] },
   },

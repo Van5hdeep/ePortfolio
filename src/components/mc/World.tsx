@@ -3,7 +3,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState } from 
 import { scenes, sceneSrc, type Quad } from "@/content/world";
 import { useCaps } from "@/lib/caps";
 import { quadMatrix } from "@/lib/quad";
-import { setActivePlace, setStopTargets } from "@/lib/worldNav";
+import { getZoomScene, setActivePlace, setStopTargets } from "@/lib/worldNav";
 import { SECTIONS, sceneLength } from "./sections";
 
 /**
@@ -22,7 +22,7 @@ const ProgressCtx = createContext<number>(0);
 export const useSceneProgress = () => useContext(ProgressCtx);
 
 /** Content laid on a surface of the picture, in its perspective. Size text in `cqw` so it scales with the wall. */
-export function Surface({ quad, className = "", children, label }: { quad: Quad; className?: string; children: React.ReactNode; label?: string }) {
+export function Surface({ quad, className = "", children, label, onClick }: { quad: Quad; className?: string; children: React.ReactNode; label?: string; onClick?: () => void }) {
   const { w, h } = useFrame();
   const pts = quad.map(([x, y]) => [(x / 100) * w, (y / 100) * h]) as [number, number][];
   const bw = Math.max(Math.hypot(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]), Math.hypot(pts[2][0] - pts[3][0], pts[2][1] - pts[3][1]));
@@ -30,7 +30,8 @@ export function Surface({ quad, className = "", children, label }: { quad: Quad;
   return (
     <div
       aria-label={label}
-      className="mc-surface"
+      className={`mc-surface ${onClick ? "cursor-zoom-in" : ""}`}
+      onClick={onClick}
       style={{ width: bw, height: bh, transform: quadMatrix(bw, bh, pts as [[number, number], [number, number], [number, number], [number, number]]) }}
     >
       {/* inner box: its cqw units (padding, type) measure the surface, which is the container */}
@@ -50,9 +51,6 @@ export default function World() {
   const [frame, setFrame] = useState<Frame & { left: number; top: number }>({ w: 1600, h: 900, left: 0, top: 0 });
   const [progress, setProgress] = useState<number[]>(() => scenes.map(() => 0));
   const lengths = useMemo(() => scenes.map(sceneLength), []);
-  // ?mc-debug outlines every content surface (for placing new content on the pictures)
-  // World only renders in the browser (dynamic import, no SSR), so reading the URL once here is safe
-  const [debug] = useState(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).has("mc-debug"));
 
   useEffect(() => {
     if (!caps.ready) return;
@@ -61,6 +59,7 @@ export default function World() {
     const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
     const prog = scenes.map(() => 0);
     let lastSent = prog.join();
+    let zoomV = 0, zoomLast: { scene: string; key: string } | null = null;
 
     const fit = () => {
       const W = window.innerWidth, H = window.innerHeight, A = 16 / 9;
@@ -104,17 +103,29 @@ export default function World() {
 
         mouse.sx += (mouse.x - mouse.sx) * (reduced ? 1 : 0.06);
         mouse.sy += (mouse.y - mouse.sy) * (reduced ? 1 : 0.06);
+        // click-to-zoom eases in and out
+        const zs = getZoomScene();
+        const zTarget = zs ? 1 : 0;
+        zoomV += (zTarget - zoomV) * (reduced ? 1 : 0.1);
+        if (Math.abs(zTarget - zoomV) < 0.001) zoomV = zTarget;
         const cam = (i: number, p: number): [number, number, number] => {
           const c = scenes[i].cam, e = reduced ? 0 : p * p * (3 - 2 * p);
-          return [
+          const base: [number, number, number] = [
             reduced ? 1.02 : lerp(c.from[0], c.to[0], e),
             lerp(c.from[1], c.to[1], e) + mouse.sx * 0.014,
             lerp(c.from[2], c.to[2], e) + mouse.sy * 0.01,
           ];
+          const target = zs ?? zoomLast;
+          const z = target && scenes[i].id === target.scene ? scenes[i].zoom?.[target.key] : undefined;
+          if (!z || zoomV === 0) return base;
+          // keep the target point at the middle of the screen: pan = -zoom × (target − centre)
+          const s = z.scale, dx = z.at[0] / 100 - 0.5, dy = z.at[1] / 100 - 0.5;
+          return [lerp(base[0], s, zoomV), lerp(base[1], -s * dx, zoomV), lerp(base[2], -s * dy, zoomV)];
         };
+        if (zs) zoomLast = zs;
         scenes.forEach((_, i) => { prog[i] = Math.min(Math.max((y - spans[i][0]) / (spans[i][1] - spans[i][0] - 0.6 * vh), 0), 1); });
         const camA = cam(a, prog[a]), camB = cam(b, 0);
-        stage.render({ a, b, mix, camA, camB, mouse: [mouse.sx, mouse.sy], time: (performance.now() - t0) / 1000 });
+        stage.render({ a, b, mix, camA, camB, mouse: [mouse.sx, mouse.sy], time: (performance.now() - t0) / 1000, sharp: 0.25 + 0.75 * zoomV });
 
         // content: arrives after the hand-over settles, leaves before the next one starts
         scenes.forEach((_, i) => {
@@ -151,7 +162,7 @@ export default function World() {
 
   const total = lengths.reduce((a, b) => a + b, 0);
   return (
-    <div className={`mc relative ${debug ? "mc-debug" : ""}`}>
+    <div className="mc relative">
       <div className="world-in fixed inset-0 pointer-events-none" style={{ zIndex: -1 }} aria-hidden="true">
         <canvas ref={canvas} className="h-full w-full" />
       </div>
