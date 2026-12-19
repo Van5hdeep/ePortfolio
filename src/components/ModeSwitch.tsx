@@ -23,8 +23,9 @@ export default function ModeSwitch() {
     world.addEventListener("animationend", backToNormal, { once: true });
   };
 
+  // normal site, desktop: sits just after the VM monogram so it never touches the nav links; Minecraft mode keeps it top-centre
   return (
-    <div className="fixed top-3 md:top-4 left-1/2 -translate-x-1/2 z-[60]">
+    <div className={`fixed top-3 md:top-4 left-1/2 -translate-x-1/2 z-[60] ${on ? "" : "md:left-[calc(clamp(1.25rem,4vw,4rem)+4.25rem)] md:translate-x-0"}`}>
       <button
         type="button"
         role="switch"
@@ -35,8 +36,8 @@ export default function ModeSwitch() {
         }`}
       >
         <span className="whitespace-nowrap">
-          <span className="hidden sm:inline">{on ? "Back to normal" : "Switch to Minecraft"}</span>
-          <span className="sm:hidden">{on ? "Normal" : "Minecraft"}</span>
+          <span className={on ? "hidden sm:inline" : "hidden lg:inline"}>{on ? "Back to normal" : "Switch to Minecraft"}</span>
+          <span className={on ? "sm:hidden" : "lg:hidden"}>{on ? "Normal" : "Minecraft"}</span>
         </span>
         <span aria-hidden="true" className={`relative h-7 w-[52px] rounded-full transition-colors duration-300 ${on ? "bg-[#5dbb46]/80" : "bg-white/15"}`}>
           {/* the knob is the creeper */}
