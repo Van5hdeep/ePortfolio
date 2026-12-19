@@ -10,14 +10,20 @@ export default function Contact() {
   const [message, setMessage] = useState("");
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const toast = useRef<HTMLDivElement>(null);
+  // the email copy notice sits right under the Email button; other copies (Discord) keep the bottom toast
+  const [emailMessage, setEmailMessage] = useState("");
+  const emailToast = useRef<HTMLSpanElement>(null);
 
-  const copy = async (text: string, what: string) => {
+  const copy = async (text: string, what: string, underEmail = false) => {
     try { await navigator.clipboard.writeText(text); } catch {}
-    setMessage(`Copied ${what}: ${text}`);
-    gsap.fromTo(toast.current, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out", overwrite: true });
+    const el = underEmail ? emailToast : toast;
+    const set = underEmail ? setEmailMessage : setMessage;
+    const dy = underEmail ? -6 : 12;
+    set(`Copied ${what}: ${text}`);
+    gsap.fromTo(el.current, { opacity: 0, y: dy }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out", overwrite: true });
     clearTimeout(timer.current);
     timer.current = setTimeout(() => {
-      gsap.to(toast.current, { opacity: 0, y: 12, duration: 0.3, onComplete: () => setMessage("") });
+      gsap.to(el.current, { opacity: 0, y: dy, duration: 0.3, onComplete: () => set("") });
     }, 2000);
   };
 
@@ -33,9 +39,13 @@ export default function Contact() {
       </SplitHeading>
       <div className="mt-14 flex flex-wrap gap-3 -m-3 p-3">
         <Magnetic>
-          <button type="button" onClick={() => copy(site.email, "email")} style={brandVar(mailIcon)} className={pill} aria-label={`Copy email address ${site.email}`}>
-            <BrandIcon icon={mailIcon} /> Email
-          </button>
+          <span className="relative inline-block">
+            <button type="button" onClick={() => copy(site.email, "email", true)} style={brandVar(mailIcon)} className={pill} aria-label={`Copy email address ${site.email}`}>
+              <BrandIcon icon={mailIcon} /> Email
+            </button>
+            {/* the copy notice sits directly under the Email button */}
+            <span ref={emailToast} role="status" aria-live="polite" className="pointer-events-none absolute left-0 top-full z-10 mt-2 whitespace-nowrap border border-line bg-bg px-4 py-2 text-sm opacity-0">{emailMessage}</span>
+          </span>
         </Magnetic>
         {site.resumes[0] && (
           <Magnetic>
