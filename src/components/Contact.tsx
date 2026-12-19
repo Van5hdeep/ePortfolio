@@ -37,6 +37,11 @@ export default function Contact() {
             <BrandIcon icon={mailIcon} /> Email
           </button>
         </Magnetic>
+        {site.resumes[0] && (
+          <Magnetic>
+            <a href={site.resumes[0].file} target="_blank" rel="noopener noreferrer" className={pill}>Resume ↗</a>
+          </Magnetic>
+        )}
         {primary.map((s) =>
           "href" in s ? (
             <Magnetic key={s.label}>

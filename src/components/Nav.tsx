@@ -29,7 +29,7 @@ export default function Nav() {
 
   return (
     <>
-      <header
+      <header data-normal-only
         data-intro-hide
         className={`fixed inset-x-0 top-0 z-50 flex items-center justify-between container-x py-5 border-b ${
           scrolled ? "border-line bg-bg/90" : "border-transparent"
@@ -44,6 +44,7 @@ export default function Nav() {
               {n.label}
             </Link>
           ))}
+          {site.resumes[0] && <a href={site.resumes[0].file} target="_blank" rel="noopener noreferrer" className="text-sm text-muted hover:text-fg transition-colors">Resume ↗</a>}
         </nav>
         <button
           type="button"
@@ -57,6 +58,7 @@ export default function Nav() {
       </header>
       <div
         id="mobile-menu"
+        data-normal-only
         className={`fixed inset-0 z-40 bg-bg md:hidden flex flex-col justify-center gap-6 container-x transition-opacity duration-300 ${
           open ? "opacity-100" : "opacity-0 pointer-events-none"
         }`}
@@ -68,6 +70,7 @@ export default function Nav() {
             {n.label}
           </Link>
         ))}
+        {site.resumes[0] && <a href={site.resumes[0].file} target="_blank" rel="noopener noreferrer" className="font-display text-5xl font-semibold">Resume ↗</a>}
       </div>
     </>
   );

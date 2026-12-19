@@ -12,6 +12,235 @@
 
 ## Latest plan
 
+### PLAN-003 — Minecraft mode from high-quality stills: depth parallax, content carved into the scenes
+- **Created:** 2026-12-19 (Opus). Replaces the video journey of PLAN-002 / CHANGE-02 inside Minecraft mode.
+- **Status:** Executed 2026-12-19 (Opus 5.5) — awaiting the user's review; not merged into main, not pushed
+- **Change sets:** none yet
+- **Goal:** Minecraft mode (behind the creeper switch; normal mode untouched) becomes a scroll-driven journey through sharp 2K stills with depth parallax, cursor follow and depth-aware transitions. Every section's real content is fitted into a surface the image leaves empty for it. Built so new projects, jobs, CVs, contacts, achievements and schools slot in without layout work.
+
+#### 1. Why (from the video version)
+Video was 720p upscaled (pixelated) and the legs visibly switched. Stills from Nano Banana 3 at 2K (~2720 px) are sharper than 1080p; one stage blends scenes with no switching. Content was overlaid; now it is fitted to surfaces (perspective, carving, scene light).
+
+#### 2. Engine
+- Built on branch `minecraft-mode`, behind the existing switch. Keep mode store, switch, hotbar. Replace the video journey.
+- **Stage:** one fixed WebGL quad. Each scene = 2K still (WebP, 1920 and 2720 wide) + depth map. Scroll pins each scene; cursor follow = 2–3 % camera turn with depth parallax (near moves more), eased. Inside a scene the camera slowly dollies on scroll.
+- **Transitions:** camera pushes into scene A's focal point while B resolves far-to-near via its depth map, with a light bloom, slight motion blur and scene-coloured particles. Never a hard cut.
+- **Content spaces:** each scene names surfaces by their 4 corners (image %). Content is mapped onto them with a CSS homography (`matrix3d`), so it follows the wall's perspective. Styles: carved (inset shadow, texture, scene light), ink (blended into wood/paper), glow (signs, fruit). Fonts: Google Sans Flex; Caveat for handwriting.
+
+#### 3. Scenes (scroll order; every image leaves a clear empty surface for content)
+1. Hero: Overworld vista, wide sky for the name.
+2. Projects: torch-lit cave gallery with a huge flat dressed-stone wall. Grid / List toggle (stone buttons) like the normal site; grid = carved tiles (logo in item frame, title, summary, tech badges with real logos); list = carved rows. Click → Minecraft window with the full case study and screenshots in the Mac browser frame (`BrowserSlideshow`).
+3. Experience: village workshop with a big empty quest board. "Coming soon" carved now; later each job is a pinned notice opening a window.
+4. About: low-angle shot up at a huge wall split in two: portrait frame (placeholder) left, About text right; crowd of mobs seen from behind looking up. Skills as item slots along the wall base.
+5. Education: cartography room; a map with a path and a marker per school; each opens a parchment card. Distinct from achievements.
+6. Hackathons & MUNs: advancement-tree screen over a scene; framed icons joined by lines, "Advancement made!" toasts on scroll; click → window with details and the framed certificate (CHANGE-05 data).
+7. Resume: lectern room, data from `site.resumes` (primary + other versions); "Arriving soon" until one exists.
+8. Contact: the giant tree; links as glowing, swaying fruit and an email sign lit by the sunset.
+9. Ending: the family photo, regenerated at 2K from the user's photo, polaroid caption in handwriting.
+
+#### 4. Minecraft window
+One component: original 9-slice pixel border (no game textures), Google Sans title, handwriting notes, pop-in, Escape / outside click / Close, focus trap. Used by every click (projects, jobs, schools, achievements, resume).
+
+#### 5. Built to grow
+`site.ts` / `projects.ts` stay the source of truth for both modes. Projects: ~6 tiles per screen, then the wall continues and the camera pans; ore per project in `world.ts`. Experience: 6 notices, then pages. CVs: primary + list. Socials: 9 fruit slots, overflow onto a sign. Achievements / education: nodes and markers along planned paths (~8 each). New section = one scene entry + one component. `/mc-lab` (dev only) renders every scene with 1, 4, 8 and 20 items; `?mc-debug` outlines content spaces; unit tests for capacity/overflow rules.
+
+#### 6. Images
+Google Flow, Nano Banana 3, 2K, 16:9; 9 scenes + regenerated family photo; reuse a current keyframe only if its empty space fits. Watermark kept. Phones: each scene becomes a hero band with content below in Minecraft windows.
+
+#### 7. Quality bar
+Hero image first, next scene pre-decoded, < ~8 MB desktop, 60 fps (single shader), Lighthouse ≥ 90 in normal mode. All text real HTML, keyboard reachable, Minecraft focus rings, reduced motion = fades only, accessible dialogs. No Minecraft logo/font, own pixel borders, legal footer, watermark visible.
+
+#### 8. Build order (review after each phase)
+1. Engine (stage, depth parallax, cursor, transitions, content spaces, window, `/mc-lab`, tests). → Review
+2. Images + depth maps + content spaces. → Review the look
+3. Hero + Projects. → Review
+4. Experience, About, Education. → Review
+5. Achievements, Resume, Contact, family ending. → Review
+6. Polish (phones, reduced motion, performance, accessibility); merge into main only with the user's approval.
+
+#### Execution notes
+**Executed 2026-12-19 by Opus 5.5, all phases in one run** (the user said "save the plan, get started, and finish it", then left; so the per-phase review stops were skipped and everything is up for review together). Branch `minecraft-mode`; main untouched; nothing pushed.
+
+- **Images (Flow, Nano Banana 3, 2K):** new `sc-projects-wall`, `sc-experience-board`, `sc-about-wall` (two-panel wall + mob crowd from behind), `sc-education-map`, `sc-achievements-hall`, `sc-family-2k` (the user's family photo, regenerated sharper); reused `kf-01-overworld` (hero), `kf-10-resume-room`, `kf-12-tree`. Watermark kept.
+- **Depth maps:** made in Flow (Nano Banana, "white = near") instead of a local depth model: no new dependency or model download, and they line up well enough for subtle parallax. Flow saved them as new versions of the source images; both versions were downloaded. Sources (PNG) in `world-src/mc/` (git-ignored); web files in `public/mc/` (1920 + 2720 WebP, depth 1280): 4.6 MB total.
+- **Engine:** `src/lib/mcStage.ts` (one shader: cover-fit, camera zoom/pan, depth parallax from the cursor, hand-over = A pushes into its focus with radial blur while B resolves far→near via its depth map, light bloom and twinkling embers in B's light, vignette + grain); `src/components/mc/World.tsx` (scroll → scene, per-scene camera dolly, cursor follow, content layers that move with the same camera, arrive after the hand-over and leave before the next); `src/lib/quad.ts` (homography → CSS `matrix3d`) + `Surface` (content fitted to a 4-corner surface; type in `cqw` so it scales with the wall); `McWindow.tsx` (native dialog, original pixel-bevel frame, Escape/outside/Close, Lenis paused).
+- **Sections (`src/components/mc/sections.tsx`):** projects carved into the cave wall (Grid/List stone buttons, logos in item frames, ore per project, tech chips; tap → window with summary, links, problem, screenshots in the Mac browser frame (`BrowserSlideshow`), process, outcome, stack); experience burned into the quest board ("Coming soon"); About chiselled on the great wall with the portrait frame (placeholder) and skills as item slots; education as ink stops on the map (pins, current school blue; tap → window); achievements engraved in gold as an advancement row with "Advancement made!" toast (tap → window with the framed certificates from CHANGE-05); resume as ink on the lectern book + an oak sign (tap → window: versions or "email me"); contact as fruit in the tree + email sign; ending = the family photo with a handwritten caption and the legal line.
+- **Built to grow:** `CAPACITY` (4 project tiles / 6 list rows per wall page, 6 notices, 8 map stops, 8 advancements); extra pages advance as you scroll through the scene (and ◀ ▶ buttons); scenes with more content get more scroll (`sceneLength`); new `site.resumes`; socials overflow from fruit onto the sign; `projectOre` per project.
+- **Phones:** `MobileWorld.tsx` (picture band + Minecraft panel per scene, same windows, hotbar wired).
+- **Fonts:** Google Sans Flex; Caveat for handwriting.
+- **Fixes found while checking:** padding in `cqw` on the surface itself measured the viewport (portrait frame was 18 px wide) → inner box; projects lettering switched to pale chiselled (dark carve was unreadable on that darker stone); shader hash made ember lines → better hash; switching back to normal left the hero's pixel name blank → the switch fires a resize after returning.
+- **Removed from the branch:** the video journey (`journey/`, `build-journey.mjs`, `public/world/`, 80+ MB). Prompts kept in `world-src/PROMPTS.md`.
+- **Deviations:** `/mc-lab` and unit tests were not built (no test runner in the project; would add a dependency); `?mc-debug` outlines the surfaces instead. Depth maps from Flow, not a local model (above).
+- **Verified (1440×900 and 375×812, in the in-app browser):** every scene, the project window, phone layout, the mid-hand-over look, normal↔Minecraft round trip; type-check, eslint and `next build` clean. **Not verified:** reduced motion, Lighthouse/performance numbers, other browsers, real extra content in the overflow states.
+
+#### Changes to PLAN-003
+_Change sets are smaller edits to this plan after it was built. "Execute latest changes" runs only the change sets below whose status is "Ready — not executed", oldest first._
+
+---
+
+## Plan history
+
+### PLAN-002 — Block World: the portfolio as a journey through a shader-lit block world
+- **Created:** 2026-12-19 (Opus)
+- **Status:** Phase 1 executed 2026-12-19 (Opus 5.5) — awaiting UI review; phases 2–6 not started
+- **Change sets:** CHANGE-01 (Executed 2026-12-19), CHANGE-02 (Ready — not executed)
+- **Goal:** Replace the dark cinematic look with one continuous journey through a block world (Minecraft-style). The world stays behind every section; scrolling moves the camera from place to place; each section is a place. Built in 6 phases with a UI review stop after each.
+
+#### 0. Decisions already taken
+- **Scenery source:** real in-game footage the user captures (Replay Mod + Complementary Reimagined/Unbound shaders, HUD off, 4K). We do **not** download wallpapers from the internet: the good ones are other players' renders and none found are licensed for reuse on a public site. Until footage arrives every scene shows a labelled placeholder, so the build is never blocked.
+- **Legal:** no Minecraft logo, no Minecraft font, the site is not called "Minecraft". Footer credit: "Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft." Re-check minecraft.net/usage-guidelines before launch.
+- **"My headphones and any emulators"** is read as **Achievements and Experience** (sections 4.3 and 4.6) until the user says otherwise.
+- **Finale:** "Let's build something" assembles block by block, then the camera zooms to the giant tree (the user's sentence was cut off at "from behind a huge…").
+- **Navigation:** a hotbar replaces the top bar.
+- **The user's avatar** (their Minecraft-style character, `public/avatar/vanshdeep.webp`) is used in the hotbar, the family photo section and as a stand-in for the About portrait until the real photo arrives.
+
+#### 1. Route (= section order)
+1. Overworld at sunrise (hero) → dive into a cave
+2. Ore cave (Projects) → side tunnel
+3. Unexplored tunnel (Experience) → mine shaft
+4. Mine shaft + huge wall (About) + Skills inventory
+5. Library (Education)
+6. Advancements hall (Achievements)
+7. Crafting room (Resume, new) → climb out to daylight
+8. Campfire in the valley: the family photo (new)
+9. Waterfall valley → the giant tree (Contact)
+
+#### 2. Global changes
+- **Remove the top bar** (`Nav`: VM, Work, About, Education, Achievements, Contact).
+- **Hotbar navigation:** 9-slot bar at the bottom centre, one slot per place, original pixel icons, current place highlighted. Click or press **1–9** to fly there. Fades while scrolling, returns when scrolling stops. Keep a visually hidden "Skip to content" link. `<nav aria-label="Sections">` with real links.
+- **UI kit:** original CSS/SVG panels (stone, wood, parchment), pixel border, slot grid. Headings: open pixel font **Pixelify Sans** (via `next/font/google`). Body stays Satoshi. The pixel-name hero animation stays.
+- **Remove:** the code-drawn voxel experiment (`VoxelBackdrop.tsx`, `voxelWorld.ts`, `flags.ts`), the dot-grid `Backdrop` and the hero cursor light (`HeroLight`). The world stage replaces them.
+- **Case study pages:** keep their layout over a dimmed, slowly moving cave scene (Phase 6).
+- **Pending custom sign** (replacing VM): becomes the tab icon and the footer/hotbar mark when it arrives.
+
+#### 3. Engine: the world stage
+- **`WorldStage`** (`src/components/WorldStage.tsx` + `src/lib/worldStage.ts`): one fixed full-screen WebGL canvas behind all content (z-index −1). Draws the current scene and blends to the next with a transition shader:
+  - `dive`: zoom through A into B; `blocks`: screen breaks into a block grid that flips to B; `mine`: crack stages over A, then A shatters into blocks revealing B; `fade`: through black.
+- **Scene media:** (A) a Replay Mod flight clip scrubbed by scroll (encoded all-intra, `-g 1`, ~4–6 MB at 1080p); (B) a still + depth map (made locally with an open depth model) for 2.5D parallax: near and far shift differently with the cursor. Any scene may use A, B or both. Phones always use B.
+- **`src/content/world.ts`:** ordered scene list: `id` (= section id), label, media paths, placeholder colours, transition into the next scene, zoom/pan over the section, dim level.
+- **Scroll mapping:** each section's span drives its scene's progress 0→1 (zoom/pan, video time). A transition window of 0.6 viewport heights centred on each section boundary blends A→B.
+- **Performance/fallbacks:** load only the current and next scene; free finished textures; quality from the existing GPU-tier check; reduced motion = plain cross-fades, no zoom; no WebGL = CSS still backgrounds. All text stays real HTML over the scenery.
+
+#### 4. Sections
+- **4.1 Hero — Overworld:** sunrise over mountains and waterfalls; pixel name + "Builder.Innovator" over the sky with a soft dark halo; scroll flies toward a cave mouth and dives in.
+- **4.2 Projects — Ore cave:** entering = mining sequence (cracks, shatter, torch-lit cave revealed). Projects are ore veins on the cave wall: pixel panel with logo set in an ore block, title, summary, stack. **Bolo = diamond** (hackathon finalist), **Refile, Taskr, WEST = gold**. Hover: ore sparkles. Click: "mined" pop (item drops), then the case study opens. The List/Grid toggle goes.
+- **4.3 Experience — Unexplored tunnel:** dark tunnel, one torch, hanging sign "Coming soon. Still exploring: looking for my first internship." Later entries become signs deeper in.
+- **4.4 About — Mine shaft:** scroll walks along the rails past wooden supports to a huge stone wall. On it: the two About paragraphs on a parchment panel, portrait in an item frame (avatar stand-in until the photo arrives). **Skills inventory (new):** a chest opens into an inventory grid, each of the 24 skills an item in a slot with its logo and a hover tooltip. No levels or numbers.
+- **4.5 Education — Library:** stronghold-style library; each school is an enchanted book on a lectern (course, years, result). Polaris glows as current. Maps link stays.
+- **4.6 Achievements — Advancements hall:** each achievement pops in as an "Advancement made!" toast, then settles on the wall as a framed panel; certificates in item frames open the existing CHANGE-05 detail view, restyled.
+- **4.7 Resume — Crafting room (new):** project, education and skill items slide into a 3×3 crafting grid; output slot = **Resume.pdf**. Buttons: Download PDF, Read online (written-book style page, real text). Until the user sends the resume: crafting animation + "Resume arriving soon", no download.
+- **4.8 Family photo — Campfire (new):** at a campfire in the valley at dusk, a polaroid develops: the user with their arm round the mobs' shoulders, everyone posing for a selfie: creeper, skeleton, zombie, warden, the wither, iron golem, villagers and more. Caption: "The family. I play a lot, and they're all my friends." The image is generated by the user with the same tool they used for their avatar (prompt below) and saved as `public/world/family-selfie.webp`; until then the polaroid shows the avatar alone with "Family photo developing…".
+  - Prompt to use: "Minecraft-style 3D render, golden-hour shader lighting, a group selfie by a campfire. In the centre, [attach avatar] the player character with curly dark hair, black hoodie with a blue star, holding the phone at arm's length and putting his arms around the shoulders of his friends. Posing with him, all smiling or friendly: a creeper, a skeleton, a zombie, the warden, the wither, an iron golem, and several villagers, plus a wolf. Wide-angle selfie framing, warm and wholesome, square 1:1."
+- **4.9 Contact — Valley and giant tree:** climb out into daylight over a waterfall valley; "Let's build something" assembles block by block in the sky; the camera zooms to a huge tree whose glowing fruits are the socials (GitHub, LinkedIn, Instagram, X, Reddit, Discord), real HTML over the footage: sway, grow on hover, click opens the profile (Discord copies `vaxx.m`). Email is a sign at the foot of the tree. Footer: © 2026 Vanshdeep Mishra + legal credit.
+
+#### 5. Content
+Reuse `site.ts` and `projects.ts`; invent nothing. Add: `resume` (PDF path, sections) and `familyPhoto` to `site.ts`; ore type per project; slot icons. Pending from the user: resume PDF, real portrait, custom sign, Bolo's live link, the family selfie image, the footage.
+
+#### 6. Build order (stop for UI review after each phase)
+1. **Foundation:** remove top bar, old backdrop, cursor light and voxel experiment; add hotbar, scene list, world stage with placeholder scenes and scroll-driven transitions between all 9 places; stub sections for Resume and Family photo; save the avatar. → **Review**
+2. Hero + ore cave (mining transition, ore project wall). → **Review**
+3. Tunnel, mine shaft + wall, Skills inventory. → **Review**
+4. Library, advancements hall, crafting room (Resume), family photo polaroid. → **Review**
+5. Finale: climb out, block-built "Let's build something", tree with social fruits, legal footer. → **Review**
+6. Polish: phones (stills, simpler transitions), reduced motion, keyboard + screen reader, performance (60 fps on a mid-range laptop; Lighthouse), case-study background, footage swapped in as it arrives.
+
+#### 7. Done when
+World behind every section and case study; each section its own place with its transition; hotbar works by mouse and 1–9; all text real HTML; smooth on a mid-range laptop; phones get the light version; reduced motion respected; no Minecraft logo or font; credit line present; `npm run build` and lint clean.
+
+#### 8. Shot list for the user (Replay Mod + Complementary, HUD off (F1), 4K, golden hour unless noted)
+Save to `public/world/<id>.mp4` (flight) and/or `public/world/<id>.webp` (still).
+1. `hero`: slow 10 s flight over mountains and waterfalls, ending at a cave mouth.
+2. `work`: cave mouth → torch-lit cave (lush or dripstone), ending facing a flat stone wall; plus a still of that wall.
+3. `experience`: dark 1×2 tunnel with one torch (still is fine).
+4. `about`: 8–10 s walk along mine-shaft rails, ending at a big flat wall.
+5. `education`: slow pan across bookshelves and an enchanting table.
+6. `achievements`: a wall of empty item frames or any wide room with a blank wall.
+7. `resume`: close-up of a crafting table with chests.
+8. `family`: a campfire in a valley at dusk (still).
+9. `contact`: from inside the cave up into daylight over a waterfall valley, then a slow push-in on one giant tree (canopy clear; the site adds the fruits).
+
+#### Execution notes
+**Phase 1 executed 2026-12-19 by Opus 5.5, together with CHANGE-01 (requested mid-run). Stopped for review as §6 says.**
+- **Built:** `src/content/world.ts` (9 scenes, one per section: placeholder colours, transition out, camera zoom/pan, dim); `src/lib/worldStage.ts` (three.js full-screen quad: fade / dive / blocks / mine transitions, scroll-scrubbed video, still + depth-map parallax, vignette, a little extra saturation, only nearby scenes kept in memory, skips drawing when nothing changed); `WorldStage.tsx` (scroll → scene + blend, 0.6 vh blend window, cursor parallax, no-WebGL colour fallback); `Hotbar.tsx` (9 slots, original 8×8 pixel icons, keys 1–9, fades while scrolling, place name under it); `worldNav.ts` (active place, fly-to via Lenis); stub sections `resume` and `family` (`BlockSections.tsx`); Pixelify Sans via `next/font/google` (not preloaded); the user's avatar saved to `public/avatar/vanshdeep.webp`.
+- **Deviation (CHANGE-01):** nothing was removed. The top bar, dot-grid backdrop and hero cursor light stay in normal mode and are hidden in block mode (`data-normal-only` + CSS; `HeroScene` skips `HeroLight`). The code-drawn voxel experiment (`VoxelBackdrop`, `voxelWorld.ts`, `flags.ts`) was deleted as planned; it was never committed.
+- **Deviation:** the hotbar has 9 slots (8 places + the family photo), keys 1–9.
+- **Entering the world:** the user asked mid-run for it to feel like loading into the game, not a background. No black flash: the world resolves out of a zoomed, saturated blur over 1.8 s (`.world-enter`); switching off fades it out first. Reduced motion: instant.
+- **Not done yet (later phases):** section restyling (ore wall, mine shaft, library, hall, crafting room, polaroid, tree), mining/shatter particles, phone tuning, case-study background, legal footer. All 9 scenes are placeholders until footage is in `public/world/` and `still` / `video` / `depth` are set in `world.ts`.
+- **Verified:** type-check, eslint and `next build` clean. Browser at 1440×900: normal mode unchanged with the switch at the top; switching on loads the world in, the hotbar tracks the section (Overworld → Unexplored tunnel checked), scenes change per section; switching off returns the normal site at the same scroll position. Not verified: phones, reduced motion, real footage (none yet), the mine and dive transitions frame by frame.
+
+#### Changes to PLAN-002
+_Change sets are smaller edits to this plan after it was built. "Execute latest changes" runs only the change sets below whose status is "Ready — not executed", oldest first._
+
+##### PLAN-002 / CHANGE-01: normal portfolio by default, Minecraft mode behind a creeper switch
+- **Requested:** 2026-12-19, while Phase 1 was running ("so it doesn't look completely unprofessional").
+- **Status:** Executed 2026-12-19 (Opus 5.5)
+- **Scope:** The current dark portfolio stays exactly as it is and is what visitors see first. A switch at the top, with a pixel creeper face and the label "Switch to Minecraft", turns on the block-world version. Everything in PLAN-002 applies only while that mode is on.
+- **Do NOT touch:** the normal mode's look and behaviour: top bar (`Nav`), dot-grid backdrop, hero cursor light, sections, case studies. Section 2's "remove" list now means "hide in Minecraft mode", not delete.
+- **Edits:**
+  1. `src/lib/mode.ts`: mode store (`normal` | `block`), saved in `localStorage` (`vm-mode`), sets `data-mode` on `<html>`; default `normal`.
+  2. `ModeSwitch`: fixed pill at the top centre in both modes: creeper face (inline SVG, no emoji exists), label "Switch to Minecraft" (normal) / "Back to normal" (block), and a slider toggle (`role="switch"`, `aria-checked`). Sits beside the top bar without covering its links (on phones: below it).
+  3. In block mode: hide `Nav`, `Backdrop` and the hero cursor light; show `WorldStage`, the hotbar and the new block-only sections (Resume, Family photo). In normal mode none of the block-world code is loaded (dynamic import on first switch).
+  4. Switching mode cross-fades (0.6 s) and keeps the scroll position.
+- **Steps:** build alongside Phase 1; verify both modes; stop for review with Phase 1.
+
+**Execution notes (CHANGE-01)**
+- Done with Phase 1. Mode store `src/lib/mode.ts` (`localStorage` key `vm-mode`, `data-mode` on `<html>`, set before hydration by a `beforeInteractive` script). `ModeSwitch.tsx`: pill at the top centre, "Switch to Minecraft" / "Back to normal" (short labels on phones), `role="switch"`; per the user, the slider knob itself is the pixel creeper face. Block-world code loads only after the first switch (`BlockWorld.tsx`, dynamic imports).
+- Instead of the planned 0.6 s cross-fade: the world loads in from a blur (1.8 s) when switching on, and fades out (0.55 s) before switching off, per the user's mid-run request.
+
+##### PLAN-002 / CHANGE-02: one continuous camera journey through the world (replaces scene-by-scene blocks)
+- **Requested:** 2026-12-19, after reviewing Phase 1. The user's verdict: the coloured block placeholders and block-flip transitions look bad and are not what was asked. Minecraft mode must be a real cinematic journey with shader-quality scenes, not chained blocks.
+- **Status:** Ready — not executed
+- **Scope:** Minecraft mode only. Replace the scene-per-section model (§1, §3, §4 routes and transitions, §8 shot list) with ONE continuous camera journey, played forward and backward by scrolling, with each section anchored to a point on it. Section content overlays stay real HTML.
+- **Do NOT touch:** normal mode (CHANGE-01 stands); the creeper switch; the hotbar idea (slots change, see below); real content in `site.ts` / `projects.ts`.
+
+**The journey (scroll order; each stop = a section anchored to that moment of the flight)**
+1. **Overworld** (`hero`): the camera roams over mountains, waterfalls and forest at sunrise. Pixel name + "Builder.Innovator" over the sky.
+2. **Searching for caves:** the camera glides down a valley, spots a cave mouth and flies in.
+3. **The cave** (`work`): torch-lit cave with mobs here and there (zombie, skeleton, spider, creeper in the shadows). Deeper in, the camera digs: pickaxe hits, stone breaks, dig, dig, dig, until an ore wall with diamonds and gold. Projects sit on the ore wall (Bolo diamond, Refile / Taskr / WEST gold).
+4. **Side passage** (`experience`): a torch and a hanging sign: "Coming soon. Still exploring: looking for my first internship."
+5. **Mine shaft** (`about`): one more dig breaks into a mine shaft inside the same cave. Rails, wooden supports, then a huge wall: About text and portrait, then the Skills inventory.
+6. **Out of the cave:** the camera rises up a ravine and bursts out into daylight.
+7. **Education** (`education`): a hilltop library tower (enchanting table, bookshelves seen through the doorway); the schools are enchanted books on lecterns.
+8. **Desert village** (`achievements`): the camera roams across the land to a desert village; hackathons and MUNs hang as banners/notices around the village well, certificates in item frames.
+9. **Resume** (`resume`): inside a village house: a lectern with the resume as a written book, plus Download PDF.
+10. **The family photo** (`family`): into a cave again; the camera comes from behind a group and swings round to see the family photo: the user's own image (`public/world/family-photo.webp`: the user, iron golem, zombie, warden, skeleton, creeper, witch, cow, pig, wolf, chicken, bee) placed standing in the cave.
+11. **The tree** (`contact`): out into the light, a huge tree; its glowing fruits are GitHub, LinkedIn, Instagram, X, Reddit, Discord (real HTML hotspots), email on a sign. Footer + legal credit.
+
+**Where the footage comes from (both feed the same pipeline)**
+- **A. Generated with Google Flow (main source; the user has Flow credits):** Flow (labs.google/flow, Veo) is a web app with no connector here, so it is driven in the in-app browser with the user signed in (or the user runs the prompt pack themselves). First make one keyframe still per stop (11–13 images, 16:9, one consistent look: "Minecraft with Complementary shaders, golden hour, cinematic"). After the user approves the look, make each flight leg with Flow's **Frames to Video** (first frame = this stop's keyframe, last frame = the next stop's keyframe) and chain them in Flow's **Scenebuilder** / extend, so the legs join into one seamless journey. Download each leg (highest quality offered). Every generation spends the user's Flow credits: confirm before each batch.
+- **A2. Kling (connected, fallback only):** same method (first/last frame; `kling-video-v4_0` takes up to 10 in-between keyframes). Balance on 2026-12-19: 66 credits, enough for keyframes or about one test leg.
+- **B. Recorded by the user:** Replay Mod + Complementary shaders along the same route. Highest fidelity; drop-in replacement for any leg.
+- **Family stop:** cut the group out of `family-photo.webp` (local background removal, e.g. `@imgly/background-removal-node`), composite it into the cave keyframe, and make the "from behind" approach leg end on that composite. If the cut-out looks wrong, fall back to image-to-image with the photo as reference ("same group, same poses, standing in a torch-lit cave").
+
+**Engine changes**
+- `world.ts` becomes a **timeline**: an ordered list of legs (`video`, `poster` still, `duration`) and stops (`id` → leg + time). Scroll between two section anchors scrubs the leg between their stop times.
+- Video: each leg re-encoded with ffmpeg as all-intra H.264 (`-g 1`, 1080p desktop, 540p phones, no audio) so seeking on scroll is instant; legs lazy-load one ahead.
+- **Remove:** the coloured-block placeholder generator and the `blocks` / `mine` / `dive` shader transitions. The camera move IS the transition. Keep only a 0.3 s cross-fade where two legs meet, a soft vignette and the readability dim.
+- **No footage yet for a leg:** show that stop's keyframe still with a slow push-in (Ken Burns). Never draw block placeholders. No keyframe either: the normal dark backdrop.
+- Cursor: subtle 1–2 % pan of the frame only.
+- Hotbar: 9 slots = Overworld, Cave (Projects), Passage (Experience), Mine shaft (About), Library (Education), Desert village (Achievements), Resume, Family, Tree (Contact). The place name under it follows the journey.
+- Phase plan (§6) is redrawn: 2 = keyframes + timeline engine + section anchors (review the look); 3 = flight legs + family stop; 4 = section overlays (ore wall, wall/inventory, lecterns, village banners, resume book, tree fruits); 5 = polish (phones, reduced motion = keyframe stills with fades, performance, legal footer).
+
+**Steps**
+1. Save the family photo to `public/world/family-photo.webp` (done 2026-12-19 when this change was written).
+2. With the user's go-ahead, generate the keyframe stills in Google Flow (prompt pack in `public/world/PROMPTS.md`); show them; regenerate any the user rejects.
+3. Rebuild the stage as a timeline player; wire the anchors; show keyframe stills with push-ins until legs exist.
+4. Generate the flight legs in Flow (Frames to Video, chained), leg by leg, with the user's go-ahead for credits; download; encode; drop in.
+5. Family stop (cut-out + composite + approach leg).
+6. Stop for UI review.
+
+**Execution notes (CHANGE-02)**
+_Executed 2026-12-19 by Opus 5.5 (in progress until the user reviews the full flight)._
+- **Footage:** 12 keyframes + 2 family-in-cave keyframes (`kf-11a-family-behind`, `kf-11b-family-front`, made in Flow from the user's family photo) with Nano Banana 3; 12 legs with Omni 1.2 Flash frames-to-video, 8 s, 1280×720, 24 fps (288 Flow credits). Prompts in `public/world/PROMPTS.md`.
+- **Sources moved out of `public/`:** PNG keyframes and raw legs live in `world-src/` (git-ignored, ~175 MB). Web keyframes are 1920×1080 WebP in `public/world/`.
+- **One video:** `scripts/build-journey.mjs` joins the legs into `public/world/journey.mp4` (1920×1080, upscaled with Lanczos + contrast-adaptive sharpening at the user's request, keyframe every 6 frames for scrubbing) and `journey-540.mp4` (phones), dropping each leg's duplicate first frame so the joins don't show, and writes `journey.json` (exact stop times).
+- **Watermark:** Flow requires a visible watermark for this account's region, so it is kept. The user asked to hide it; declined, and the earlier painting-out (delogo) was removed from the stills and the script.
+- **Engine:** `src/components/journey/Journey.tsx` (sticky stage, scroll → video time with dwell at each stop, cursor parallax shared by footage and content, still-image fallback) and `overlays.tsx` (content placed in frame coordinates: projects on ore veins, sign text on the sign, About on the mine shaft walls in perspective, skills on the rails, links as fruit). One colour grade over footage and content. Font: Google Sans Flex.
+- **Built to grow (user request):** projects fill `oreSlots` in order and overflow into a chest with an "All projects" panel; ore per project in `projectOre` (default gold); `site.experience` entries replace "Coming soon" (latest company on the sign, list below); new `site.resumes` (CV versions, primary + others, download/read); achievements wrap 3 per row; education list scrolls; socials take the next `fruitSlots` fruit.
+- **Replaced:** the Phase 1 scene-per-section stage (`WorldStage`, `worldStage.ts`) and the Resume/Family stub sections.
+- **Sizes:** `journey.mp4` 60 MB (1920×1080, CRF 27, keyframe every 24 frames), `journey-540.mp4` 19 MB. A first pass at keyframe-every-6 was 222 MB: too heavy for the web.
+- **Verified:** all 11 joins checked frame by frame (frames either side of each seam match); in the browser the video loads at 1920×1080, the hotbar flies the camera (Projects lands on the ore wall at 23.9 s, Education on the tower at 55.7 s); type-check, eslint and `next build` clean. Fixed: hotbar key handler crashed when the key event target was not an element. Not verified: phones, reduced motion, slow connections, the overflow states (chest, experience list, several CVs) with real extra content.
+
 ### PLAN-001 — Portfolio v1: dark cinematic build with placeholders
 - **Created:** 2026-12-09 (Opus). Amended same day, before execution: smoothness rules (section 7), fonts already in place, `.gitignore` merge.
 - **Status:** Executed 2026-12-09 (Sonnet 5.5) — awaiting UI review
@@ -452,9 +681,3 @@ After the intro, the pixel name (section A) cycles through the name written in o
 - Detail view: native `<dialog>` with year, date of participation, result, "About the event", the related project (Bolo) and each certificate framed (dark moulding, light mat) under its printed title and type. Diplomathon's training certificate is typed **Completion** because that is what it says; the user listed participation, merit and recognition as examples.
 - Added to `globals.css`: the system cursor shows inside open dialogs, because dialogs render above the custom cursor element.
 - Verified: lint and build clean; desktop: both dialogs open, inner scroll works with Lenis, Escape closes and focus returns to the card, Lenis resumes; 375 px: dialog fits, no sideways scroll.
-
----
-
-## Plan history
-
-_(Empty. Older plans move here, newest first, when a new plan is saved.)_
