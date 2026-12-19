@@ -389,10 +389,11 @@ function Resume({ scene }: { scene: Scene }) {
 /* ---------------------------------------------------------------- Contact (the tree) */
 function Contact() {
   const [toast, setToast] = useState("");
-  const copy = async (text: string, label: string) => {
+  const [emailToast, setEmailToast] = useState(""); // the email notice sits right under the Email button
+  const copy = async (text: string, label: string, underEmail = false) => {
     try { await navigator.clipboard.writeText(text); } catch {}
-    setToast(`Copied ${label}: ${text}`);
-    setTimeout(() => setToast(""), 2200);
+    (underEmail ? setEmailToast : setToast)(`Copied ${label}: ${text}`);
+    setTimeout(() => (underEmail ? setEmailToast : setToast)(""), 2200);
   };
   const onTree = site.socials.slice(0, fruitSlots.length);
   const onSign = site.socials.slice(fruitSlots.length);
@@ -412,7 +413,10 @@ function Contact() {
           : <button key={s.label} type="button" onClick={() => copy(s.copy, s.label)} aria-label={`Copy ${s.label} username ${s.copy}`} className="mc-fruit" style={style}>{inner}</button>;
       })}
       <div className="mc-signpost absolute left-[8%] top-[64%] flex flex-col gap-1.5 p-3">
-        <button type="button" onClick={() => copy(site.email, "email")} className="mc-btn flex items-center gap-2"><BrandIcon icon={mailIcon} className="size-4" /> Email me</button>
+        <div className="relative">
+          <button type="button" onClick={() => copy(site.email, "email", true)} className="mc-btn flex w-full items-center gap-2"><BrandIcon icon={mailIcon} className="size-4" /> Email me</button>
+          <p role="status" aria-live="polite" className={`mc-toast pointer-events-none absolute left-0 top-full z-10 mt-1 whitespace-nowrap transition-opacity ${emailToast ? "opacity-100" : "opacity-0"}`}>{emailToast}</p>
+        </div>
         {onSign.map((s) => "href" in s
           ? <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" className="mc-btn">{s.label}</a>
           : <button key={s.label} type="button" onClick={() => copy(s.copy, s.label)} className="mc-btn">{s.label}</button>)}
