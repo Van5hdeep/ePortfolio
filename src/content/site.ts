@@ -62,8 +62,9 @@ export const site = {
   ] as { label: string; file: string; updated: string; primary?: boolean }[],
   aboutHeading: "Hi, I'm Vanshdeep",
   about: [
-    "I'm a second-year Computer Science student at Polaris School of Technology, specialising in AI and machine learning. I like building things, and most of what I know about AI and software I learned by trying to ship a real product with it.",
-    "I usually start from a specific problem, like an ASHA worker writing the same visit twice or a resume that has to be rewritten for every job, and keep building until it works. I do the whole thing myself: the interface, the backend and database, the AI parts and the deployment. One of those projects, Bolo, reached the finals of India Runs on Voice, a hackathon by Scaler and Wispr Flow.",
+    "I'm a Computer Science student at Polaris School of Technology, specialising in AI and Machine Learning. I like building things, trying out ideas, and turning problems into working products.",
+    "I enjoy making software from the ground up: the AI features, the interface, the backend, and the work of getting all of it to fit together. Most of what I know comes from real projects, unfamiliar technologies, and breaking things until I understand them. I've built projects in AI, full-stack development, and automation. One of them, Bolo, reached the finals of India Runs on Voice, a hackathon organised by Scaler and Wispr Flow.",
+    "I'm drawn to the place where software engineering, AI, and product work meet. I like pushing an idea past the prototype stage until people can actually use it. I'd rather build things than only study how they're built, and I'm always looking for the next problem to work on.",
   ],
   skills: [
     "typescript", "javascript", "python", "react", "nextjs", "node", "express", "tailwind",
