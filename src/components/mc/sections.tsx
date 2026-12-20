@@ -261,8 +261,8 @@ function About({ scene }: { scene: Scene }) {
       <Surface quad={scene.surfaces.text} className="mc-chiselled relative flex flex-col px-[3.2cqw] pb-[3cqw] pt-[2.2cqw]" label="About" onClick={() => toggle("text")}>
         <span className="mc-hand absolute right-[2.4cqw] top-[1.4cqw] text-[3cqw] opacity-90">{zoomKey === "text" ? "Click to zoom out" : "Click to zoom in"}</span>
         <p className="mc-kicker text-[2.6cqw]">About</p>
-        <h2 className="mc-chisel-title text-[7.4cqw]">{site.aboutHeading}</h2>
-        <div className="mt-[1.4cqw] space-y-[1.5cqw] text-[2.75cqw] leading-[1.4]">
+        <h2 className="mc-chisel-title text-[6.6cqw]">{site.aboutHeading}</h2>
+        <div className="mt-[1.2cqw] space-y-[1.2cqw] text-[2.25cqw] leading-[1.38]">
           {site.about.map((para) => <p key={para.slice(0, 24)}>{para}</p>)}
         </div>
       </Surface>
