@@ -44,7 +44,7 @@ export default function Nav() {
               {n.label}
             </Link>
           ))}
-          {site.resumes[0] && <a href={site.resumes[0].file} target="_blank" rel="noopener noreferrer" className="text-sm text-muted hover:text-fg transition-colors">Resume ↗</a>}
+          {site.resumes[0] && <Link href="/resume" className="text-sm text-muted hover:text-fg transition-colors">Resume</Link>}
         </nav>
         <button
           type="button"
@@ -70,7 +70,7 @@ export default function Nav() {
             {n.label}
           </Link>
         ))}
-        {site.resumes[0] && <a href={site.resumes[0].file} target="_blank" rel="noopener noreferrer" className="font-display text-5xl font-semibold">Resume ↗</a>}
+        {site.resumes[0] && <Link href="/resume" onClick={() => setOpen(false)} className="font-display text-5xl font-semibold">Resume</Link>}
       </div>
     </>
   );

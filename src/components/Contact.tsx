@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useRef, useState } from "react";
 import { mailIcon, site } from "@/content/site";
 import SplitHeading from "./SplitHeading";
@@ -39,7 +40,7 @@ export default function Contact() {
         </Magnetic>
         {site.resumes[0] && (
           <Magnetic>
-            <a href={site.resumes[0].file} target="_blank" rel="noopener noreferrer" className={pill}>Resume ↗</a>
+            <Link href="/resume" className={pill}>Resume</Link>
           </Magnetic>
         )}
         {primary.map((s) =>
@@ -59,7 +60,8 @@ export default function Contact() {
       <div className="mt-28 flex flex-col-reverse gap-6 border-t border-line pt-6 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
         <span>© 2026 {site.name}</span>
         <ul aria-label="Social profiles" className="flex flex-wrap gap-2">
-          {site.socials.map((s) => (
+          {/* GitHub and LinkedIn already have their own buttons above */}
+          {site.socials.filter((s) => s.label !== "GitHub" && s.label !== "LinkedIn").map((s) => (
             <li key={s.label} style={brandVar(s.icon)}>
               {"href" in s ? (
                 <a href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label} title={s.label} className={icon}>
