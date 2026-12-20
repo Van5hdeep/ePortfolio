@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { site } from "@/content/site";
 import SplitHeading from "./SplitHeading";
 import { TechList } from "./TechBadge";
@@ -25,12 +24,6 @@ export default function About() {
           </div>
           <p className="label mt-12 mb-4">Skills</p>
           <TechList ids={site.skills} label="Skills" />
-          {site.resumes[0] && (
-            <div className="mt-10 flex flex-wrap gap-3">
-              <Link href="/resume" className="inline-flex items-center gap-3 border border-line px-7 py-4 text-sm uppercase tracking-[0.18em] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]">View CV</Link>
-              <a href={site.resumes[0].file} download className="inline-flex items-center gap-3 border border-line px-7 py-4 text-sm uppercase tracking-[0.18em] text-muted transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]">Download</a>
-            </div>
-          )}
         </div>
       </div>
     </section>
