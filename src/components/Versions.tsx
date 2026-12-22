@@ -8,6 +8,7 @@ import { getMode, setMode, useMode, type Mode } from "@/lib/mode";
 const PAGES: Partial<Record<Mode, () => Promise<{ default: React.ComponentType }>>> = {
   // Minecraft (branch minecraft-mode)
   // Windows 11 (branch windows-11)
+  win: () => import("./win/Windows"),
 };
 const VIEWS = Object.fromEntries(Object.entries(PAGES).map(([id, load]) => [id, dynamic(load, { ssr: false })])) as Partial<Record<Mode, React.ComponentType>>;
 
