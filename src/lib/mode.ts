@@ -10,6 +10,7 @@ export type Mode = "normal" | "block" | "win";
 export const VERSIONS: { id: Mode; name: string; line: string }[] = [
   { id: "normal", name: "Normal", line: "The original dark portfolio" },
   // Minecraft (branch minecraft-mode)
+  { id: "block", name: "Minecraft", line: "Walk through a block world" },
   // Windows 11 (branch windows-11)
   { id: "win", name: "Windows 11", line: "A working desktop" },
 ];

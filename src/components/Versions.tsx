@@ -7,6 +7,7 @@ import { getMode, setMode, useMode, type Mode } from "@/lib/mode";
 // Each version is its own download, fetched only when it is opened.
 const PAGES: Partial<Record<Mode, () => Promise<{ default: React.ComponentType }>>> = {
   // Minecraft (branch minecraft-mode)
+  block: () => import("./mc/Minecraft"),
   // Windows 11 (branch windows-11)
   win: () => import("./win/Windows"),
 };
