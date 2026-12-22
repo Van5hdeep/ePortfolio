@@ -6,6 +6,7 @@ import { getProject } from "@/content/projects";
 import { getLenis } from "@/lib/lenis";
 import SplitHeading from "./SplitHeading";
 import ProjectLogo from "./ProjectLogo";
+import Stats from "./Stats";
 
 function Badge({ children }: { children: React.ReactNode }) {
   return (
@@ -51,13 +52,13 @@ export default function Achievements() {
   const project = open?.project ? getProject(open.project) : undefined;
 
   return (
-    <section id="achievements" aria-labelledby="ach-title" className="container-x py-32">
+    <section id="achievements" aria-labelledby="ach-title" className="container-x scroll-mt-10 pt-16 pb-10 md:pt-28 md:pb-24">
       <p className="label mb-2">Achievements</p>
-      <SplitHeading as="h2" className="font-display text-4xl md:text-6xl font-semibold mb-16">
+      <SplitHeading as="h2" className="font-display text-4xl md:text-6xl font-semibold mb-8 md:mb-12">
         <span id="ach-title">Hackathons &amp; MUNs</span>
       </SplitHeading>
 
-      <ul className="grid grid-cols-1 gap-6 md:grid-cols-2">
+      <ul className="grid grid-cols-1 gap-4 md:gap-6 md:grid-cols-2">
         {site.achievements.map((a) => (
           <li key={a.id} className="min-w-0">
             <button
@@ -66,15 +67,16 @@ export default function Achievements() {
               onClick={(e) => show(a, e.currentTarget)}
               className="group flex h-full w-full flex-col border border-line p-5 text-left transition-colors hover:border-accent/50 md:p-8"
             >
-              <div className="flex w-full flex-col-reverse items-start gap-4 sm:flex-row sm:justify-between">
+              <div className="flex w-full flex-col-reverse items-start gap-4 sm:max-md:flex-row sm:max-md:justify-between lg:flex-row lg:justify-between">
                 <div>
                   <p className="label">{a.org} · {a.kind}</p>
                   <h3 className="mt-2 font-display text-2xl md:text-3xl font-medium transition-colors group-hover:text-accent">{a.title}</h3>
                 </div>
                 <Badge>{a.result}</Badge>
               </div>
-              <p className="mt-4 text-muted">{a.line}</p>
-              <div className="mt-auto flex w-full items-center justify-between gap-4 pt-10">
+              {a.stats && <Stats facts={a.stats} />}
+              <p className="mt-4 text-muted">{a.short ?? a.line}</p>
+              <div className="mt-auto flex w-full items-center justify-between gap-4 pt-4 md:pt-10">
                 <span className="font-display text-2xl tabular-nums text-fg/80">{a.year}</span>
                 <span className="flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-muted transition-colors group-hover:text-accent">
                   View details <span aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1">→</span>

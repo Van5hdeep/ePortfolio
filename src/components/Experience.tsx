@@ -30,18 +30,21 @@ export default function Experience() {
     { scope: root },
   );
 
+  if (!hasEntries) return (
+    <section ref={root} id="experience" aria-labelledby="exp-title" className="container-x">
+      <div data-soon className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-y border-line py-6">
+        <h2 id="exp-title" className="font-display text-xl font-medium md:text-2xl">Experience</h2>
+        <p className="inline-flex items-center gap-3 text-muted"><span aria-hidden="true" className="soon-dot size-2 rounded-full bg-accent shadow-[0_0_12px_var(--accent)]" />Open to internships</p>
+      </div>
+    </section>
+  );
+
   return (
-    <section ref={root} id="experience" aria-labelledby="exp-title" className="container-x py-32">
+    <section ref={root} id="experience" aria-labelledby="exp-title" className="container-x py-20 md:py-28">
       <p className="label mb-2">Experience</p>
       <SplitHeading as="h2" className="font-display text-4xl md:text-6xl font-semibold mb-16">
         <span id="exp-title">Where I&apos;ve worked</span>
       </SplitHeading>
-      {!hasEntries ? (
-        <div data-soon className="inline-flex items-center gap-3 border border-accent/40 px-5 py-2.5">
-          <span aria-hidden="true" className="soon-dot size-2 rounded-full bg-accent shadow-[0_0_12px_var(--accent)]" />
-          <span className="text-xs uppercase tracking-[0.18em]">Coming Soon</span>
-        </div>
-      ) : (
       <div data-tl className="relative pl-8 md:pl-12">
         <div className="absolute left-0 top-0 h-full w-px bg-line" aria-hidden="true" />
         <div ref={line} className="absolute left-0 top-0 h-full w-px bg-accent origin-top" aria-hidden="true" />
@@ -59,7 +62,6 @@ export default function Experience() {
           ))}
         </ol>
       </div>
-      )}
     </section>
   );
 }

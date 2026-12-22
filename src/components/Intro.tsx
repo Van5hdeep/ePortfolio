@@ -5,6 +5,7 @@ import { gsap } from "@/lib/gsap";
 import { markIntroDone } from "@/lib/intro";
 import { useCaps } from "@/lib/caps";
 import { isSceneReady, nameU, sceneReady } from "@/lib/hero";
+import { getMode } from "@/lib/mode";
 import { site } from "@/content/site";
 
 const KEY = "intro-played";
@@ -12,12 +13,12 @@ const KEY = "intro-played";
 /** All intro timings in seconds. Tune here. */
 const INTRO_TIMING = {
   sceneWaitMax: 1.5, // max time to keep the black screen while fonts + WebGL get ready
-  appearEnd: 1.8, // 0 -> 1.2: scattered pixels fade in and twinkle
-  formEnd: 8.2, // 1.2 -> 5.2: they drift slowly into the name
-  sweepAt: 8.2, // 5.2 -> 6.2: hold, with one shine sweep
-  revealAt: 9.6, // 6.2 -> 7.2: nav, tagline particles, hint and backdrop fade in
-  end: 10.6,
-  quickForm: 1.5, // later visits in the same session: the name forms quickly, no curtain
+  appearEnd: 0.35, // scattered pixels fade in
+  formEnd: 1.9, // they gather into the name
+  sweepAt: 1.9, // one shine sweep
+  revealAt: 1.5, // menu, text and buttons fade in while the name settles
+  end: 2.4,
+  quickForm: 0.6, // return visits: the name is there almost at once, no curtain
 };
 
 /**
@@ -36,7 +37,7 @@ export default function Intro() {
   const hasMouseSkip = useRef<(() => void) | null>(null);
 
   useEffect(() => {
-    if (!isHome) { markIntroDone(); return; }
+    if (!isHome || getMode() !== "normal") { markIntroDone(); return; }
     if (!ready) return; // stay black until we know whether WebGL is usable
     const root = document.documentElement;
     const u = nameU;
@@ -50,7 +51,7 @@ export default function Intro() {
     }
 
     let seen = false;
-    try { seen = sessionStorage.getItem(KEY) === "1"; } catch {}
+    try { seen = localStorage.getItem(KEY) === "1"; } catch {}
     const first = !seen;
     let alive = true;
     let skipped = false;
@@ -64,7 +65,7 @@ export default function Intro() {
 
     const finish = () => {
       if (!alive) return;
-      try { sessionStorage.setItem(KEY, "1"); } catch {} // set on completion so dev StrictMode remounts still play it
+      try { localStorage.setItem(KEY, "1"); } catch {} // set on completion so dev StrictMode remounts still play it
       root.style.overflow = "";
       root.style.removeProperty("--intro-fade");
       setPhase("done");
@@ -72,7 +73,7 @@ export default function Intro() {
     const reveal = (fast = false) => {
       if (fast) root.style.setProperty("--intro-fade", "0.3s");
       root.classList.remove("intro-hide");
-      gsap.to(u.uReveal, { value: 1, duration: fast ? 0.3 : 1 });
+      gsap.to(u.uReveal, { value: 1, duration: fast ? 0.3 : 0.6 });
       markIntroDone();
     };
     const skip = () => {
@@ -108,7 +109,7 @@ export default function Intro() {
         if (at !== null && !Number.isNaN(parseFloat(at))) { tl.pause(); tl.time(parseFloat(at), false); }
       } else {
         tl = gsap.timeline();
-        tl.to(u.uAppear, { value: 1, duration: 0.5, ease: "power1.out" }, 0)
+        tl.to(u.uAppear, { value: 1, duration: 0.3, ease: "power1.out" }, 0)
           .to(u.uForm, { value: 1, duration: T.quickForm, ease: "power2.inOut" }, 0)
           .call(() => { window.dispatchEvent(new Event("hero:sweep")); }, undefined, T.quickForm);
         u.uReveal.value = 1;
@@ -144,7 +145,7 @@ export default function Intro() {
           Skip
         </button>
       )}
-      <span className="sr-only">{phase !== "done" ? site.name : ""}</span>
+      <span role="status" className="sr-only">{phase !== "done" ? site.name : ""}</span>
       <noscript><style>{`.intro{display:none}`}</style></noscript>
     </>
   );

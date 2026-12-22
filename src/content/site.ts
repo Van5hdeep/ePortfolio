@@ -30,6 +30,9 @@ export type Achievement = {
   dates: string;
   /** One line on the card. */
   line: string;
+  /** Normal version: big numbers on the card, and the shorter line that goes with them. */
+  stats?: { before?: string; n: number; from: number; after?: string; label: string }[];
+  short?: string;
   /** Event information for the detail view. */
   about: string[];
   project?: string;
@@ -38,10 +41,14 @@ export type Achievement = {
 
 export const site = {
   name: "Vanshdeep Mishra",
+  url: "https://van5hportfolio.vercel.app",
   monogram: "VM",
   // The hero pixel name cycles through these (edit src/content/name-scripts.json; double-check spellings with native speakers).
   nameScripts: nameScriptsJson as NameScript[],
   tagline: "Builder.Innovator",
+  // First screen: who, then three facts (all from the projects, education and achievements below).
+  intro: "Computer Science (AI/ML) student who designs, builds and ships AI-powered products end to end.",
+  facts: ["4 live products, built solo", "Top 500 of 100,000+ at India Runs on Voice", "B.Tech at Polaris School of Technology"],
   email: "vanshdeepm2023@gmail.com",
   footerLine: "Let's build something",
   socials: [
@@ -53,7 +60,7 @@ export const site = {
     // Discord profile links need the numeric user ID; until then the button copies the username.
     { label: "Discord", icon: siDiscord, copy: "vaxx.m" },
   ] as Social[],
-  // Empty on purpose: the Experience section shows "Coming Soon" until entries are added.
+  // Empty on purpose: the Experience section shows "Open to internships" until entries are added (the Minecraft and Windows versions say "Coming Soon").
   experience: [] as { company: string; role: string; years: string; line: string }[],
   // Resume / CV versions, newest first. Empty until the user sends one: the resume stop then says "arriving soon".
   // `file` lives in public/resume/ (e.g. "/resume/vanshdeep-mishra-cv.pdf"); `primary` marks the default download.
@@ -71,6 +78,14 @@ export const site = {
     "supabase", "firebase", "postgres", "llmapis", "pytorch", "docker", "git", "vercel",
     "workers", "vitest", "gsap", "threejs", "speech", "crawling", "offline", "evals",
   ] as TechId[],
+  // The same skills, grouped for the normal version.
+  skillGroups: [
+    { label: "Languages", ids: ["typescript", "javascript", "python"] },
+    { label: "Frontend", ids: ["react", "nextjs", "tailwind", "gsap", "threejs"] },
+    { label: "Backend", ids: ["node", "express", "supabase", "firebase", "postgres"] },
+    { label: "AI", ids: ["llmapis", "pytorch", "speech", "evals"] },
+    { label: "Tools", ids: ["git", "docker", "vercel", "workers", "vitest", "crawling", "offline"] },
+  ] as { label: string; ids: TechId[] }[],
   education: [
     {
       school: "Polaris School of Technology",
@@ -102,6 +117,11 @@ export const site = {
       year: "2026",
       dates: "Grand Finale, 13 December 2026",
       line: "Shortlisted among the top 500 finalists from 100,000+ applications, with Bolo.",
+      stats: [
+        { before: "Top ", n: 500, from: 999, label: "finalists" },
+        { n: 100000, from: 0, after: "+", label: "applications" },
+      ],
+      short: "Shortlisted for the Grand Finale with Bolo.",
       about: [
         "India Runs on Voice is a voice-first hackathon run by Scaler and Wispr Flow. From more than 100,000 applications, 500 finalists were shortlisted for the Grand Finale.",
         "I entered with Bolo, a voice-first antenatal care register for ASHA health workers, and was recognised as one of the Top 500 Finalists.",
@@ -147,9 +167,9 @@ export const site = {
   ] as Achievement[],
   nav: [
     { label: "Work", href: "/#work" },
+    { label: "Achievements", href: "/#achievements" },
     { label: "About", href: "/#about" },
     { label: "Education", href: "/#education" },
-    { label: "Achievements", href: "/#achievements" },
     { label: "Contact", href: "/#contact" },
   ],
 };

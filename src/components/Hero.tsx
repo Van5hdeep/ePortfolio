@@ -1,5 +1,6 @@
 "use client";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { site } from "@/content/site";
 import { gsap } from "@/lib/gsap";
@@ -17,7 +18,7 @@ export default function Hero() {
   const gl = canUseGL(caps) && !failed;
   const sec = useRef<HTMLElement>(null);
   const h1 = useRef<HTMLSpanElement>(null);
-  const tag = useRef<HTMLParagraphElement>(null);
+  const tag = useRef<HTMLDivElement>(null);
   const lang = useRef<HTMLParagraphElement>(null);
   const g = useRef<HeroState>({
     pointer: { x: 0, y: 0, inside: false, cx: 0, cy: 0, touch: false },
@@ -25,12 +26,12 @@ export default function Hero() {
   });
   useViewVisibility("hero", sec, gl);
 
-  // Tagline: plain text that slowly surfaces (fade + tiny rise) once the name has formed and the page is revealed.
+  // Who, what and where to go: surfaces as the name settles.
   useEffect(() => {
     const el = tag.current;
     if (!el) return;
     let alive = true;
-    introReady.then(() => { if (alive) gsap.fromTo(el, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 2.4, ease: "power2.out", delay: 0.2 }); });
+    introReady.then(() => { if (alive) gsap.fromTo(el, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.7, ease: "power2.out" }); });
     return () => { alive = false; gsap.killTweensOf(el); };
   }, []);
 
@@ -81,12 +82,19 @@ export default function Hero() {
           <h1 className="font-display text-[clamp(2.2rem,6.6vw,7rem)] leading-[1] font-medium uppercase tracking-normal text-center text-transparent">
             <span ref={h1} data-hero-name>{site.name}</span>
           </h1>
-          <p ref={tag} style={{ opacity: 0 }} className="mt-6 font-display font-light text-[clamp(0.95rem,1.4vw,1.3rem)] tracking-[0.18em] leading-none text-muted text-center">{site.tagline}</p>
+          <div ref={tag} style={{ opacity: 0 }}>
+            <p className="mt-6 font-display text-[clamp(0.95rem,1.4vw,1.3rem)] font-light leading-none tracking-[0.18em] text-muted">{site.tagline}</p>
+            <p className="mx-auto mt-7 max-w-[34rem] text-balance text-lg leading-snug md:text-xl">{site.intro}</p>
+            <div className="mt-8 flex flex-wrap justify-center gap-3">
+              <a href="#work" className="inline-flex min-h-12 items-center border border-fg bg-fg px-7 text-sm font-medium text-bg transition-colors hover:border-accent hover:bg-accent">View projects</a>
+              <Link href="/resume" className="inline-flex min-h-12 items-center border border-fg/40 px-7 text-sm font-medium transition-colors hover:border-accent hover:text-accent">Resume</Link>
+            </div>
+          </div>
         </div>
       </div>
-      <p data-intro-hide className="label hidden sm:flex items-center gap-3 absolute right-[clamp(1.25rem,4vw,4rem)] bottom-14 md:bottom-16" aria-hidden="true">
-        Scroll <span className="inline-block h-px w-10 bg-muted" />
-      </p>
+      <ul data-intro-hide aria-label="At a glance" className="absolute inset-x-0 bottom-6 container-x flex flex-col items-center gap-1.5 text-center text-sm text-muted md:bottom-8 md:flex-row md:justify-center md:gap-0 md:divide-x md:divide-white/15">
+        {site.facts.map((f) => <li key={f} className="md:px-6">{f}</li>)}
+      </ul>
     </section>
   );
 }

@@ -12,6 +12,282 @@
 
 ## Latest plan
 
+### PLAN-006 — Normal version: clear first screen, large projects, visible proof
+- **Created:** 2026-12-22 (Opus 5.6). Approved by the user the same day.
+- **Status:** Executed 2026-12-22 (Opus 5.6)
+- **Change sets:** CHANGE-01, CHANGE-02, CHANGE-03, CHANGE-04, CHANGE-05, CHANGE-06, CHANGE-07 (all Executed)
+- **Goal:** a visitor understands who Vanshdeep is and sees the work within seconds, without losing the dark, effects-led look.
+
+#### Flaws found
+Tagline readable only after about 12 s on a first visit; first screen has no role or buttons and the name may be in Hindi when it appears; four small equal project cards with cut-off text and no screenshots; proof (top 500, 654 tests, live demos) buried; "Portrait placeholder" and near-empty Experience; small grey text, 24 ungrouped skills, big gaps, 9.5 phone screens; no preview picture for shared links.
+
+#### Steps
+1. **Intro:** about 2.5 s, English name first, skipped on return visits.
+2. **First screen:** one line on who they are, "View projects" and "Resume" buttons, a small strip of real facts.
+3. **Projects:** one large row each with screenshot, one-line result, Live / Code / Case study. Screenshot moves gently on scroll and grows into the case study on click. The compact list view stays.
+4. **Proof:** Achievements follows Projects; numbers count up once.
+5. **Experience:** a slim line until there is an entry ("Open to internships" only if the user confirms it).
+6. **About:** designed VM panel until the photo arrives; skills grouped as Languages, Frontend, Backend, AI, Tools.
+7. **Case studies:** problem, role, result and links at the top; progress bar; next project below.
+8. **Readability:** brighter, larger small text; tighter spacing; phone page of about 6-7 screens.
+9. **Small touches:** current section highlighted in the menu, copy-email button, preview picture for shared links.
+10. **Checks:** desktop and phone sizes, keyboard, reduced motion, speed. **Stop** for the user's review.
+
+#### Must not change
+The dark look, pixel name in seven languages, fonts, VM mark and favicon, the Minecraft and Windows versions. No new packages, no invented content.
+
+#### Execution notes
+- 2026-12-22 (Opus 5.6): steps 1-6 built on `three-versions` (`ProjectRows`, `Proof`, Hero, Intro, About, Experience, site.ts, projects.ts). Steps 7-9 also built (case study top, ReadingProgress, menu highlight, copy email, opengraph-image.png). Type-check clean.
+- Paused at 97% of the usage limit. First look: first screen readable at 3.1 s in dev (was 12.1), desktop 8.5 screens, phone 9.3 screens, no errors or sideways overflow.
+- Finished after the limit reset: English name now holds 11 s (the shared canvas clock runs on milliseconds, so the hold is timed separately); phone page shortened from 9.3 to 7.8 screens (target was 6-7, not reached; the four large project rows take most of it); About has "Read more" on phones. Experience says "Open to internships" (user confirmed 2026-12-22).
+- Checked in Chrome (dev): first screen readable at 3.4 s first visit, 1.2 s on return; View projects, list view, screenshot to case study, Back, progress line, keyboard order, reduced motion, no 3D, phone width; no errors.
+- Production build, type-check and lint pass. First screen readable at 3.1 s on a first visit and 0.9 s on a return visit.
+
+#### Changes to PLAN-006
+_Change sets are smaller edits to this plan after it was built. "Execute latest changes" runs only the change sets below whose status is "Ready — not executed", oldest first._
+
+##### PLAN-006 / CHANGE-01: Minecraft world, richer and more alive
+- **Status:** Executed 2026-12-22 (Opus 5.6)
+- **Order:** run after the "STILL TO DO" items of PLAN-006 are finished.
+- **Scope:** the 3D Minecraft version only (`src/components/mc/`). This lifts PLAN-006's "must not change" for Minecraft; the Windows version stays untouched.
+- **The user asked for:** more shaders and detail, a match to real Minecraft, shadows, moving trees, grass that moves a little, drifting clouds, more mobs including hostile ones (skeleton, creeper, warden "and all of them"), iron golem, villagers, and all of them waving in the background while the avatar waves.
+- **Must NOT change:** the content, the walking pace and glances (PLAN-005 / CHANGE-02), the reading panels, the CV viewer. No new packages. No files, textures, models or sounds taken from Minecraft: everything is drawn in our own code to look as close as we can, and the "not an official Minecraft product" note stays. Keep it light (the user's earlier rule).
+- **Edits:**
+  1. **Shadows:** real sun and moon shadows that move with the time of day, for blocks, trees, mobs and the avatar, with soft edges.
+  2. **Shaders:** sun rays, glow around torches and lanterns, water with waves, reflection and foam at the edges, warmer sunset, light haze, gentle colour grading.
+  3. **Movement:** leaves and branches sway, grass and flowers move a little in gusts, clouds drift at two heights and cast faint shadows, falling petals and leaves, fireflies at night. Check what already moves first and build on it.
+  4. **World detail:** compare each of the nine places with real Minecraft (proportions, block choice, texture detail, terrain, trees) and correct what differs: stairs, slabs, fences, doors, lanterns on chains, crops, a village well, ruins, ore veins, dripstone.
+  5. **Friendly mobs:** villagers with different jobs, iron golem, wolf, cat, fox, bee, chicken and horse beside the present animals, with idle, walking and head-turning movement.
+  6. **Hostile mobs:** creeper, skeleton, zombie, spider, enderman, witch, slime and warden, placed where they fit (cave, night, distance). They never attack or block the walk.
+  7. **Finale:** at the campfire the avatar waves with a crowd of all the mobs behind, each waving in its own way and slightly out of step.
+  8. **Quality levels:** Fancy has everything; Fast and phones use fewer mobs, smaller shadows and no sun rays. Reduced motion keeps the picture version.
+  9. **Contact tree (do this first, it is a fault):** in Explore the social signs hang too high to reach. Clicking any part of the giant tree (trunk, leaves, branches or a sign), from the ground, opens a window with every contact link. Put a sign with "Contact" at eye level on the trunk, and make it work by mouse, touch and keyboard.
+  10. **Avatar shirt:** the user's character wears "VM" on the chest, large and readable, with "Vanshdeep Mishra" on the shirt too (small under it or across the back). Today the shirt has only blue stripes. Give the face, hair and clothes proper 16-pixel textures instead of flat colours.
+  11. **Look to match (user's pictures in `design-concepts/minecraft-reference/`):** deep blue to violet to pink and orange sky, bright stars, green aurora in moving vertical bands, pink-lit square clouds, still dark water mirroring sky and lights, blue shadows on snow, warm glowing lanterns, snowy spruces and tall mountains. Use it for the evening and night part of the walk, ending at a snowy lake by the campfire; the start stays a green daytime world. Paint the sky in the sky shader and mirror it in the water (no second render of the scene on phones), so it stays light.
+- **Steps:** check what exists, shadows and shaders, movement, world detail, mobs, finale, re-render `public/world/`, then test (route never inside a wall, 60 fps on this laptop, phone size, start-up time against today's 1.8 s, version switching) and **stop** for review.
+- **Execution notes:**
+  - All 11 items have been worked on. No new packages, no downloaded models or textures. Item 4: the listed details were added (stairs, slabs, doors, hanging lanterns, crops, well, ruins, ore veins, dripstone), but no place-by-place comparison against the real game was made.
+  - A cow was added after the user named one (21 creatures besides the avatar, three of them villagers). Blender was offered by the user and not needed: the creatures are plain boxes drawn in code.
+  - Walking pace unchanged: 5 to 13 s between places, top about 6.5 blocks a second, as before.
+  - Shadows and the lake mirror run in the Fancy setting on computers. Fast mode and phones use the light worked out at start-up plus a round shadow under each creature; the lake then reflects the painted sky only.
+  - Deviations: "sun rays" are soft light shafts at fixed places, not a whole-screen effect. Phones keep all the creatures (each is one draw), instead of fewer. Snow falls only near the lake. Phone taps used to aim at the screen centre; fixed here because the tree needed it.
+  - The walk is unchanged except the last stop, where the camera stands a little higher and further back so the avatar clears the hotbar.
+  - Checked in Chrome on this laptop (production build): start-up 1.6 to 1.8 s (was 1.8), typical frame 9.1 ms and 13.5 ms at the 95th percentile (was 8.8 and 15.1), 60 frames a second at the campfire at 2880x1620; phone size with a 4x slower processor ready in 6.1 s (was 5.6). Camera never inside a wall. Tree opens the window by click, Enter and phone tap. In Explore, the test click on the eye-level Contact sign opened nothing in 2 runs; the cause was not found, and it opened in every one of the many repeats since, including under load. No console errors. Downloads still separate for each version.
+  - Not tested: real phones, Safari, Firefox, Edge.
+
+##### PLAN-006 / CHANGE-02: Sounds in the Minecraft world
+- **Status:** Executed 2026-12-22 (Opus 5.6)
+- **The user asked for:** real Minecraft sounds: walking on grass, sheep, cows, mobs. "Original Minecraft sounds only."
+- **Why it is not built:** Mojang's usage guidelines (minecraft.net/en-us/usage-guidelines, read 2026-12-22) count sounds as their assets and don't allow redistributing game files; the EULA needs their agreement for sharing copies. A public site would send the files to every visitor. The site also says its sounds are original.
+- **Offered instead:** our own sounds in the same spirit, made in code or from public domain (CC0) recordings: steps by surface (grass, stone, wood, snow), animal calls, mob noises, following the present Sounds switch.
+- **Execution notes:**
+  - The user approved our own sounds ("Make the sounds"). All made in code (`src/components/mc/voices.ts`), no sound files and no recordings.
+  - Footsteps for 8 surfaces (grass, path, stone, wood, snow, sand, wool, water), in time with the walk and when landing. Breaking blocks uses the block's own surface.
+  - 19 voices for the 21 creatures (the three villagers share one), three versions each, from the side and distance where the creature stands. Calls are spaced out: about every 4 to 8 s while walking, 7 to 15 s while standing; at the campfire they greet one after another.
+  - The present Sounds switch turns them all off. Nothing plays before the visitor's first click, in the title screen or in the menu.
+  - No measurable cost in frame time (sounds on and off compared on one page). Steps, calls, menu, switch and version switching checked in Chrome. Sound quality checked only by measurement; the user has to listen.
+  - `design-concepts/minecraft-sounds/listen.html` plays every sound on a button. It is not part of the site.
+  - After listening, the user liked the sounds and asked for them not to be too loud: steps, calls and block breaking lowered by about 8 dB, with a limiter so several at once stay quiet.
+
+##### PLAN-006 / CHANGE-03: Soft music in the Minecraft world
+- **Status:** Executed 2026-12-22 (Opus 5.6)
+- **The user asked for:** the music already installed, played softly in the background.
+- **Execution notes:**
+  - Uses the eight free-to-use tracks in `public/audio/music/`, not the old C418 track. Starts at the visitor's first click at 10% volume, about as loud as the footsteps. The usual 30% returns in the Windows version unless the visitor moved the slider.
+  - A music button beside Inventory, the M key, and Music On/Off in Options. The choice is remembered. It rests while the visitor is in another tab.
+
+##### PLAN-006 / CHANGE-04: Finish the normal version
+- **Status:** Executed 2026-12-22 (Opus 5.6)
+- **The user asked for:** complete whatever is left or could be better on the normal version, then show the resume, then push to GitHub only once they approve.
+- **Execution notes:**
+  - Resume page on phones: a picture of the page with an Enlarge button (Android browsers don't show PDFs inside a page). Computers still get the PDF.
+  - New: "Page not found" page, sitemap, robots file, page addresses and person details for search engines, own title and picture for shared case study links (`public/projects/*/share.jpg`), browser bar colour, "Skip to content" link.
+  - Larger tap areas (VM, Large / List, map link, email). The "Top 500" rank no longer counts up through wrong numbers.
+  - Checked on the production build: automatic accessibility check (axe) finds no problems on four pages, no layout shift, all earlier checks pass in the three versions.
+  - Still needs the user: custom sign, About photo.
+
+##### PLAN-006 / CHANGE-05: Numbers move into the achievement they belong to
+- **Status:** Executed 2026-12-22 (Opus 5.6)
+- **The user asked for:** no strip of numbers under "Hackathons & MUNs". Top 500 and 100,000+ keep their counter but sit inside India Runs on Voice, the automated tests belong to Bolo, and 370+ hackathons isn't an achievement.
+- **Execution notes:**
+  - The strip (`Proof.tsx`, `site.proof`) is gone. The India Runs on Voice card shows both numbers (`Stats.tsx`, `stats` in `site.ts`). The amount counts up; the rank counts down to 500.
+  - 654 automated tests is in Bolo's project row. 370+ stays only as a plain fact about WEST in its own row and case study.
+  - Tablets: the result badge sits above the title, because it squeezed the title and stuck out of the card.
+
+##### PLAN-006 / CHANGE-06: Minecraft walk stops at every place and moves smoothly
+- **Status:** Executed 2026-12-22 (Opus 5.6)
+- **The user asked for:** a physical stop at each place, going on only after scrolling a little more; no lag or shaking; look straight ahead, with only a very occasional glance to the side.
+- **Execution notes:**
+  - **Stops:** a small scroll sets off for the next place and the walk always ends there. If the visitor is still scrolling on arrival, that scroll is spent: it stands for about a second and needs a new scroll or swipe. A held arrow key also stops at each place.
+  - **Shaking:** the path is now measured in blocks, so the pace is steady (5.4 blocks a second, eased in and out), its corners are rounded, and turns flow through bends. The step bob is smaller and the side-to-side tilt is gone. Biggest jolt: movement 117 to 8, turning 81 to under 3.
+  - **Lag:** the picture is limited to about 1.7 million dots and drops in small steps if frames come late (before any effect is switched off). Shadows (now 1536 px, every fourth frame) and the lake mirror take turns. At 2880x1800 on the 120 Hz screen it held 120 frames a second with no late frames. The interface no longer redraws for every block passing under the pointer. Screenshots are prepared off the drawing thread. Typical frame on the user's Intel graphics: 21 ms to 8 ms; slow frames 43 ms to 14 ms (1920x1080).
+  - **Glances:** one small look to the side (about 10 to 15 degrees) after every 11 to 19 seconds of walking, instead of a constant look around. This replaces the earlier request to look here and there and up at the sky.
+
+##### PLAN-006 / CHANGE-07: Split into branches and push to GitHub
+- **Status:** Executed 2026-12-22 (Opus 5.6)
+- **The user asked for:** once everything is checked, push to GitHub: the normal version on `main`, Minecraft on the existing `minecraft-mode` branch, Windows 11 on a new branch.
+- **Execution notes:**
+  - Each version now plugs in at two marked places, so every branch builds by itself and both can be merged into `main` without conflicts. A branch with one version hides "Switch version", and a saved choice for a missing version opens the normal site.
+  - The resume picture moved to `public/resume/cv-1.webp`, since all versions use it. `design-concepts/` is not pushed. README rewritten with a section and picture per version. Removed as unused: the old avatar picture, a font preview, one icon and the `motion` package.
+
+## Plan history
+
+### PLAN-005 — Windows 11 version and a real 3D Minecraft version
+- **Created:** 2026-12-22 (Opus 5.6)
+- **Status:** Executed 2026-12-22 (Opus 5.6)
+- **Change sets:** CHANGE-01 (Executed), CHANGE-02 (Executed)
+- **Goal:** Normal, Minecraft and Windows 11 in one site, switched from one menu. Each behaves like the real thing, with the user's content.
+- **User's instructions on approval:** execute all of it, including the 3D world, and do not make the project heavy.
+- **Inputs:** design in `design-concepts/windows11-v2/` (approved), audit in `design-concepts/minecraft-audit/README.md`.
+
+#### 1. Rules
+- Work on a new branch from `main` (`three-versions`). Nothing is pushed or merged without the user's yes.
+- All text comes from `site.ts` and `projects.ts`. Nothing is invented.
+- The normal site changes only where the toggle becomes "Switch Version". The VM nav mark and tab icon stay.
+- No official Minecraft logo, textures, music or sounds, and no Microsoft files. Icons and textures are our own.
+- **Weight budget:** each version loads its own code only when opened. The 3D world ships as code: textures drawn at start-up, terrain built in the browser, no model or texture downloads. No new npm packages. Music loads only when played. The old 5 MB of Minecraft pictures goes.
+- Type-check, lint, production build and browser tests on desktop and phone.
+
+#### 2. Phase 0 — fixes that can't wait
+1. Remove `music.mp3` (C418, copyrighted) and `click.mp3` (unknown source); use a click sound we make.
+2. Minecraft disclaimer fully visible.
+3. Normal intro and Skip button never run in other versions.
+4. No black strip on the right in other versions.
+5. "Copied" shows only when copying worked.
+
+#### 3. Phase 1 — shared base
+- Version registry (name, logo, loader) replaces the two fixed modes. Keep the `vm-mode` key and the `block` value.
+- "Switch Version" menu beside VM; also in the Minecraft pause menu and the Windows taskbar, desktop, Start and right-click menu. Keyboard and phone support.
+- No flash of the normal site before the chosen version is ready.
+- Intro, cursor, grain, smooth scrolling and the normal 3D code are off in other versions.
+- `/work/...` and `/resume` are always normal pages.
+- One music player shared by Windows and Minecraft; starts only when pressed, preloads nothing.
+
+#### 4. Music (calm, slow, licensed for reuse)
+| Track | Artist | Licence |
+|---|---|---|
+| Immersed; A Very Brady Special; Airship Serenity | Kevin MacLeod (incompetech.com) | CC BY 4.0, credit shown |
+| Winter Blues; Snow Drift; Fire Place | HoliznaCC0 (Free Music Archive) | CC0 |
+| Barque sur le lac; Un coin loin du monde | Komiku (Free Music Archive) | CC0 |
+
+Level to one quiet loudness, compress, start at 30% volume, fade in and out, Credits panel in both versions.
+
+#### 5. Phase 2 — Windows 11
+1. Lock screen (scroll, swipe, keys) on switching and on the first visit of each session; Skip always there.
+2. Desktop, taskbar, Start with search, calendar, quick settings, right-click menu, widgets, day and night.
+3. Apps: Projects, Certifications, Education, Resume, About me, Contact, Experience ("Coming Soon").
+4. Real weather for Bengaluru (Open-Meteo, cached 15 minutes, credited); "unavailable" on failure.
+5. Resize from every edge and corner; full snap layouts with window suggestions; taskbar previews and right-click menus; icons that select, drag and open on double-click (one tap on phones); minimise into the taskbar icon; task view; title-bar shake.
+6. Phone: full-screen apps.
+
+#### 6. Phase 3 and 4 — Minecraft world
+Real 3D blocks, original 16x16 textures, baked sunlight, torch light and corner shading, fog, clouds, day and night. Scrolling walks a set path; Explore adds mouse look, WASD, jump and collision. Readable text sits in flat panels, 16px or larger.
+
+| Place | Holds | Action |
+|---|---|---|
+| Overworld | Name | Start walking |
+| Cave gallery | Projects | Open a framed item |
+| Workshop | Experience | "Coming Soon" sign |
+| Great wall | About, skills | Read without zooming |
+| Map room | Education | Map pins |
+| Hall | Achievements | Open certificates |
+| Village house | Resume | Book opens CV, chest downloads it |
+| Giant tree | Contact | Named signs |
+| Campfire | Ending | Avatar with original animals |
+
+- Title screen, loading screen, hotbar (1-9; wheel in Explore), inventory (E) with search, pause (Esc), options, credits, advancements, XP bar for places seen, block breaking on a marked patch, jukebox.
+- Mod-style: minimap with waypoints, block label, fancy/fast graphics (chosen automatically), hand torch light.
+- Phone: same world, lighter; swipe to walk, tap to go.
+- Fallback: still pictures with all content when 3D is missing or reduced motion is on.
+- **The nine pictures** are rendered from our own world (title, loading, fallback). The user takes no pictures and installs no mods.
+- **Speed gate:** 60 fps on this laptop and 30 under a simulated mid-range phone, on a production build. If it cannot be met, reduce the world before adding features.
+- Creeper logo stays in the switcher (rights grey area, noted to the user).
+
+#### 7. Phase 5 — finish
+- Test switching, saved choice, reload, back button, keyboard only, reduced motion, no 3D, slow computer, phone sizes; Chrome and Edge, Firefox if available.
+- Remove unused images and old Minecraft code.
+- **Stop.** The user reviews before anything is merged or goes live.
+
+#### Already done on 2026-12-22
+- New one-page CV (`resume-src/`), Bolo live link and demo login in every version.
+
+#### Optional later (not part of execution)
+Real Minecraft captures for the backdrops, Java 26.2 + Fabric: Fabric API 0.161.2, Sodium 0.9.2 (not 0.9.4), Iris 1.11.4, Photon 1.4, Renice Shot 1.2.2, WorldEdit 7.4.5, Freecam 1.6.1.
+
+#### Execution notes
+- 2026-12-22 (Opus 5.6), branch `three-versions`, nothing committed. Phases 0-2: 8 tracks in `public/audio/music/` (15 MB, load only on play), version switch, Windows 11 version in `src/components/win/`, weather route.
+- Deviation: the review stop after Windows was dropped because the user asked to execute everything, including the 3D world.
+- Minecraft engine in `src/components/mc/engine/`: plain three.js, no new packages, no model or texture downloads.
+- Interface built in `src/components/mc/` (`Minecraft.tsx` shell, `Content.tsx` text, `Stills.tsx` picture fallback, `data.ts` content and pictures in the world, `sound.ts` made-in-browser sounds). Stills: `scripts/render-world-stills.mjs` writes `public/world/` (about 1 MB, loaded only by the fallback).
+- Production measurements with the interface on: 8.8 ms median and 15.1 ms 95th percentile a frame at 2880x1620 on this laptop's Intel Arc graphics (60 fps allows 16.7). Phone test: 7.5 ms median with the processor slowed 4x, but still this laptop's graphics chip, so a real phone is untested.
+- Downloads on first open (final build, two runs alone): Normal 0.7-0.9 MB, Windows 0.6-0.8 MB, Minecraft 0.6 MB, plus project pictures as you reach them. Checked inside the loaded scripts: no version loads another version's code, and none loads music before play.
+- World ready after 1.8 s on this laptop, 5.6 s with the processor slowed 4x, 9.1 s at 6x.
+- Worst single frames in the speed run: 71 ms on this laptop, 232 ms in the phone simulation, so brief hitches are possible when pictures first load.
+- Removed: old Minecraft components, `public/mc/` (5 MB), `music.mp3`, `click.mp3`, and the Google Sans Flex and Caveat fonts. All recoverable from git.
+- Deviations: Jersey 15 replaces Pixelify Sans ("500" read as "S00"). The still pictures are used for the fallback only; the loading and title screens use a progress bar and the live world, which is lighter. The minimap keeps north up.
+- Not done: the Edge check named in the plan. Not tested: real phones, Safari, Firefox (not installed), Edge (would not start under automation; same engine as Chrome).
+- Stopped here for the user's review. Nothing committed, pushed or merged.
+
+#### Changes to PLAN-005
+_Change sets are smaller edits to this plan after it was built. "Execute latest changes" runs only the change sets below whose status is "Ready — not executed", oldest first._
+
+---
+
+##### PLAN-005 / CHANGE-01: Minecraft and Windows fixes from the user's review
+- **Status:** Executed 2026-12-22 (Opus 5.6)
+- **Scope:** Minecraft project wall, camera, CV; Windows 11 About me skills. Not touched: the normal version.
+- **Edits:** (1) project logos instead of screenshots on the cave wall, more lanterns, logos keep their own colours; (2) camera no longer tilts when the cursor leaves the scene; (3) the CV opens in a viewer inside the app and Download saves the file; (4) every skill in Windows About me has a logo.
+- **Execution notes:**
+  - Tilt cause: leaving the scene recorded the cursor at -9999 px and the camera followed it. It now eases back to straight ahead, and cursor follow is halved.
+  - `mc/CvViewer.tsx`: the browser's own PDF viewer on computers, a zoomable page picture on phones (they can't show a PDF inside a page).
+  - `win/SkillIcon.tsx`: brand marks for products; Speech, Web crawling, Offline-first and AI evals are practices with no brand, so they have drawn icons.
+  - Checked in Chrome: straight view with the cursor over buttons and off the top, CV opens with no new tab, PDF saved, 24 of 24 skills have a logo, no errors.
+
+##### PLAN-005 / CHANGE-02: slower walk, looking around on the way
+- **Status:** Executed 2026-12-22 (Opus 5.6)
+- **Scope:** the walk between places in the Minecraft version (`mc/engine/engine.ts`, `WALK` and `GLANCES`).
+- **Edits:** a steady pace of about 5.4 blocks a second however hard you scroll (it used to reach about 30), slower through corners; while walking the view looks left, at the sky, right and at the path, and settles on each place.
+- **Execution notes:** measured 5 to 13 seconds between neighbouring places, desktop and phone, no errors. The hotbar still fades to places further away, so nobody has to walk the whole way.
+
+### PLAN-004 — Normal version: real-footage space background (replaces the dot grid)
+- **Created:** 2026-12-20 (Opus)
+- **Status:** Built and PARKED 2026-12-20 (Opus 5.5) — not applied to the site, not committed. Files in design-concepts/space-background/ (README there explains how to turn it on)
+- **Change sets:** none yet
+- **Goal:** The normal site (not Minecraft mode) gets a full-page, real-footage space background instead of the dot grid: a slow deep-space starfield with glowing stars, occasional shooting stars, rare satellites drifting through, and an asteroid field. No generated video. Footage is found online at the highest quality with a licence that allows use on a portfolio.
+
+#### 1. Rules
+- Real footage only; never generated video. Every clip is checked for licence before use.
+- Nothing is added that does not fit: one calm starfield is the base; extras are short rare overlays, not forced into the same frame.
+- Normal mode only. Minecraft mode is not touched, and the video is unloaded when the visitor switches to Minecraft.
+- Text must stay readable on every section; the site must not get slower to scroll.
+
+#### 2. Sources to search (highest quality first)
+- NASA (imagery, Scientific Visualization Studio, ISS footage): public domain, 4K.
+- ESA / Hubble / Webb: CC BY 4.0 (credit in the footer).
+- Pexels and Pixabay: free commercial licence, many 4K star / meteor / satellite loops.
+- Mixkit and Coverr: free licence, short loops.
+
+#### 3. Decision for the user (recommended: A)
+- **A.** One calm 4K starfield loop as the base, with shooting stars and satellites as short, rare real-footage overlays.
+- **B.** A rotation of 3-4 real clips (starfield, meteors, orbit with satellite, asteroid field) crossfading.
+
+#### 4. Build order
+1. **Shortlist (stop here for the user's pick).** Find 4-6 candidate clips with link, licence and resolution; show them in the Browser pane. Do not download or use anything until the user chooses.
+2. **Prepare.** Convert the chosen clip(s) to a seamless loop; darken and slightly desaturate so text stays readable. Export 1080p WebM + MP4 (about 4-8 MB each), a 4K version only for large screens if the size allows, and a still poster frame.
+3. **Wire in.** Fixed full-screen `<video>` (muted, loop, autoplay, playsInline) behind the normal content, with a dark gradient over it; remove the dot grid. Overlays (shooting star / satellite) fade in and out occasionally.
+4. **Fallbacks.** Poster image while loading, on phones and with reduced motion; the site stays light.
+5. **Minecraft mode.** Untouched; the video exists only in normal mode.
+6. **Credits and checks.** Attribution where a licence needs it; test loading weight, text contrast, hero particle name and WebGL effects on top, and scroll smoothness; type-check, eslint, `next build`.
+
+#### 5. Done when
+- The normal site shows real space footage behind every section, text is readable, scrolling is smooth, the dot grid is gone, licences are recorded, and Minecraft mode is unchanged.
+
+#### Execution notes
+- 2026-12-20: Step 1 started. Searched NASA SVS, Pixabay, Pexels, Mixkit. Nothing downloaded or added to the site yet. Mixkit single clips are "Restricted License" (personal use), so avoid Mixkit. Pexels clip 20556585 verified: Free licence, 1920x1080, 32 min, looks like an abstract/CG starfield. Waiting for the user to choose approach A or B and clips.
+
+#### Changes to PLAN-004
+_Change sets are smaller edits to this plan after it was built. "Execute latest changes" runs only the change sets below whose status is "Ready — not executed", oldest first._
+
 ### PLAN-003 — Minecraft mode from high-quality stills: depth parallax, content carved into the scenes
 - **Created:** 2026-12-19 (Opus). Replaces the video journey of PLAN-002 / CHANGE-02 inside Minecraft mode.
 - **Status:** Executed 2026-12-19 (Opus 5.5) — awaiting the user's review; not merged into main, not pushed
@@ -75,10 +351,6 @@ Hero image first, next scene pre-decoded, < ~8 MB desktop, 60 fps (single shader
 
 #### Changes to PLAN-003
 _Change sets are smaller edits to this plan after it was built. "Execute latest changes" runs only the change sets below whose status is "Ready — not executed", oldest first._
-
----
-
-## Plan history
 
 ### PLAN-002 — Block World: the portfolio as a journey through a shader-lit block world
 - **Created:** 2026-12-19 (Opus)

@@ -3,7 +3,7 @@
 :root {
   --bg: #0a0a0b;
   --fg: #ededed;
-  --fg-muted: #8a8a8f;
+  --fg-muted: #a9a9b0;
   --line: rgba(255, 255, 255, 0.08);
   --accent: #9fd8ff;
 }
@@ -50,8 +50,8 @@ body {
 .font-display { font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif; }
 
 .label {
-  font-size: 0.75rem;
-  letter-spacing: 0.18em;
+  font-size: 0.8125rem;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--fg-muted);
 }
@@ -63,6 +63,20 @@ body {
   background-image: radial-gradient(rgba(255, 255, 255, 0.16) 1.2px, transparent 1.4px);
   background-size: 22px 22px;
 }
+
+/* The monogram drawn in dots (About, until there is a photo) */
+.vm-dots { color: transparent; background: radial-gradient(circle, #cfeaff 1.7px, transparent 2.1px) 0 0 / 8px 8px; background-clip: text; -webkit-background-clip: text; }
+
+/* Project screenshot growing into its case study */
+::view-transition-group(.shot-grow) { animation-duration: 0.5s; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
+
+/* The link of the section you are reading */
+.nav-link { position: relative; }
+.nav-link::after { content: ""; position: absolute; inset: auto 0 -6px; height: 2px; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.nav-link[aria-current] { color: var(--fg); }
+.nav-link[aria-current]::after { transform: scaleX(1); }
+@media (prefers-reduced-motion: reduce) { .nav-link::after { transition: none; } }
 
 /* Film grain: one small tiled texture, animated with transform only.
    Just over viewport size (the jitter moves it at most ~7%), so the layer composited on every scroll frame stays small. */
@@ -184,167 +198,20 @@ html.intro-hide [data-intro-hide] { opacity: 0; }
 /* Reserve the scrollbar width so locking scroll during the intro never resizes the layout (the name would re-sample) */
 html { scrollbar-gutter: stable; }
 
-/* ---------- Block-world mode (PLAN-002 / CHANGE-01) ---------- */
-html[data-mode="block"] [data-normal-only],
-html[data-mode="block"] .backdrop { display: none !important; }
-.font-pixel { font-family: var(--font-pixel), ui-monospace, monospace; }
-.pixel-shadow { text-shadow: 0.08em 0.08em 0 rgba(20, 20, 28, 0.55); }
-
-/* Entering the world: the scene resolves out of a soft, zoomed blur, like a world loading in. */
-.world-in { animation: world-in 1.8s cubic-bezier(.2, .7, .2, 1) both; }
-.world-leave { animation: world-out 0.55s ease-in both; }
-@keyframes world-in {
-  from { opacity: 0; transform: scale(1.14); filter: blur(18px) saturate(1.6) brightness(1.4); }
-  60% { opacity: 1; }
-  to { opacity: 1; transform: scale(1); filter: blur(0) saturate(1) brightness(1); }
-}
-@keyframes world-out { to { opacity: 0; transform: scale(1.06); filter: blur(10px); } }
-@media (prefers-reduced-motion: reduce) {
-  .world-in { animation: none; }
-  .world-leave { animation: none; opacity: 0; }
-}
-
-/* ---------- Minecraft mode (PLAN-003): content carved into the scenes ---------- */
-.mc { font-family: var(--font-gsans), "Google Sans", ui-sans-serif, system-ui, sans-serif; color: #f6efe6; }
-.mc-layer { pointer-events: auto; transform-origin: 50% 50%; }
-.mc-surface { position: absolute; left: 0; top: 0; transform-origin: 0 0; container-type: size; }
-.mc-hand { font-family: var(--font-hand), "Caveat", cursive; }
-.mc-kicker { font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; }
-.mc-h3 { font-weight: 650; font-size: 1.05rem; margin-bottom: 0.5rem; }
-
-/* hero: light in the sky */
-.mc-hero-title { font-weight: 650; letter-spacing: -0.02em; line-height: 0.95; color: #fff; text-shadow: 0 2px 40px rgba(var(--light), 0.55), 0 1px 3px rgba(0, 0, 0, 0.45); }
-.mc-surface .mc-kicker { color: rgba(var(--light), 0.95); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55); }
-.mc-surface .mc-hand { color: rgba(255, 246, 230, 0.92); text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6); }
-
-/* chiselled into the cave wall: pale stone-coloured letters lit by the torches, the stone shows through */
-.mc-carved { color: rgba(246, 236, 220, 0.92); text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.6), 0 0 1.2cqw rgba(var(--light), 0.22); }
-.mc-carved .mc-kicker { color: rgba(var(--light), 0.95); text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.6); }
-.mc-carve-title { font-weight: 700; line-height: 0.95; letter-spacing: -0.01em; color: rgba(252, 244, 230, 0.96); text-shadow: 0 -1.5px 0 rgba(0, 0, 0, 0.65), 0 0 2cqw rgba(var(--light), 0.35); }
-.mc-carve-body { color: rgba(240, 230, 214, 0.88); text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.55); }
-.mc-tile {
-  border-radius: 0.5cqw; background: linear-gradient(180deg, rgba(0, 0, 0, 0.38), rgba(0, 0, 0, 0.22));
-  box-shadow: inset 0 0.4cqw 1cqw rgba(0, 0, 0, 0.55), inset 0 -1px 0 rgba(255, 236, 205, 0.18), 0 1px 0 rgba(255, 236, 205, 0.18);
-  transition: background 0.25s, box-shadow 0.25s, transform 0.25s;
-}
-.mc-tile:hover, .mc-tile:focus-visible { background: linear-gradient(180deg, rgba(var(--ore), 0.2), rgba(0, 0, 0, 0.3)); box-shadow: inset 0 0.4cqw 1cqw rgba(0, 0, 0, 0.5), 0 0 2.4cqw rgba(var(--ore), 0.55); transform: translateY(-0.2cqw); }
-.mc-tile-title { font-weight: 700; line-height: 1; color: rgba(255, 248, 236, 0.97); text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.6); }
-.mc-ore-diamond { --ore: 80, 220, 226; }
-.mc-ore-gold { --ore: 255, 196, 64; }
-.mc-ore-emerald { --ore: 60, 210, 110; }
-.mc-tile .mc-kicker { color: rgb(var(--ore)); text-shadow: 0 0 1cqw rgba(var(--ore), 0.5); }
-.mc-chip { display: inline-flex; align-items: center; gap: 0.35em; padding: 0.15em 0.5em; border-radius: 0.3em; background: rgba(0, 0, 0, 0.3); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45); color: rgba(246, 238, 224, 0.92); }
-.mc-itemframe { display: grid; place-items: center; padding: 0.5cqw; background: #8b5a2b; box-shadow: inset 0 0 0 0.35cqw #6b4320, inset 0 0 0 0.6cqw #a8743e, 0 0.3cqw 0.8cqw rgba(0, 0, 0, 0.45); }
-.mc-stone-btn { padding: 0.35em 0.9em; font-weight: 600; color: #2a2016; background: linear-gradient(#b9b2a6, #8f887d); box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35), inset 0 -3px 0 rgba(0, 0, 0, 0.35), 0 2px 6px rgba(0, 0, 0, 0.35); border-radius: 3px; }
-.mc-stone-btn.is-on { background: linear-gradient(#e3c879, #b9933e); }
-.mc-stone-btn:disabled { opacity: 0.4; }
-.mc-stone-btn:focus-visible, .mc-tile:focus-visible, .mc-btn:focus-visible, .mc-fruit:focus-visible { outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 6px #000; }
-
-/* burned into wood */
-.mc-burned { color: rgba(40, 20, 6, 0.85); }
-.mc-burned .mc-kicker { color: rgba(60, 28, 8, 0.8); text-shadow: 0 1px 0 rgba(255, 210, 150, 0.3); }
-.mc-burn-title { font-weight: 750; line-height: 0.95; color: rgba(36, 16, 4, 0.82); text-shadow: 0 1px 0 rgba(255, 214, 160, 0.35), 0 0 0.8cqw rgba(60, 20, 0, 0.25); }
-.mc-burned .mc-hand { color: rgba(44, 18, 4, 0.92); font-weight: 700; text-shadow: 0 1px 0 rgba(255, 214, 160, 0.35); }
-.mc-notice { background: #eadbb5; color: #2b1d10; box-shadow: 0 0.4cqw 1cqw rgba(0, 0, 0, 0.35), inset 0 0 1.2cqw rgba(120, 80, 30, 0.35); transform: rotate(-1deg); }
-.mc-notice:nth-child(2n) { transform: rotate(1.2deg); }
-
-/* chiselled into the great wall: pale stone-coloured letters lit from above */
-.mc-chiselled { color: rgba(240, 234, 222, 0.9); text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.55), 0 1px 0 rgba(255, 255, 255, 0.12), 0 0 1.6cqw rgba(var(--light), 0.25); }
-.mc-chisel-title { font-weight: 700; line-height: 0.95; color: rgba(250, 244, 232, 0.95); text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.6), 0 0 2.2cqw rgba(var(--light), 0.35); }
-.mc-slot { display: grid; place-items: center; width: 4.1cqw; height: 4.1cqw; color: rgba(245, 238, 226, 0.92); background: rgba(0, 0, 0, 0.28); box-shadow: inset 0.2cqw 0.2cqw 0 rgba(0, 0, 0, 0.45), inset -0.2cqw -0.2cqw 0 rgba(255, 255, 255, 0.12); }
-.mc-portrait-frame { background: rgba(0, 0, 0, 0.22); box-shadow: inset 0 0 0 1.6cqw rgba(110, 70, 34, 0.85), inset 0 0 0 2.4cqw rgba(60, 38, 18, 0.9), inset 0 0 6cqw rgba(0, 0, 0, 0.45); color: rgba(245, 236, 220, 0.9); }
-
-/* ink on parchment */
-.mc-inked { color: rgba(80, 36, 14, 0.88); }
-.mc-inked .mc-kicker { color: rgba(110, 52, 20, 0.8); text-shadow: none; }
-.mc-ink-title { font-family: var(--font-hand), cursive; font-weight: 700; line-height: 0.9; color: rgba(74, 32, 10, 0.88); }
-.mc-ink-card { border-radius: 0.4cqw; background: rgba(255, 246, 222, 0.55); box-shadow: 0 0.2cqw 0.6cqw rgba(90, 50, 20, 0.25); color: rgba(60, 28, 8, 0.92); max-width: 22cqw; }
-.mc-pin { width: 1.6cqw; height: 1.6cqw; margin-top: 0.4cqw; background: #b3261e; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); box-shadow: 0 0.2cqw 0.4cqw rgba(0, 0, 0, 0.4); }
-.mc-pin.is-current { background: #2a7bd8; box-shadow: 0 0 0 0.4cqw rgba(42, 123, 216, 0.3), 0 0 1.4cqw rgba(42, 123, 216, 0.7); }
-.mc-map-stop:hover .mc-ink-card, .mc-map-stop:focus-visible .mc-ink-card { background: rgba(255, 246, 222, 0.85); }
-
-/* engraved in the dark hall: gold leaf */
-.mc-engraved { color: rgba(255, 236, 196, 0.92); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7); }
-.mc-engrave-title { font-weight: 700; line-height: 0.95; background: linear-gradient(180deg, #ffe8a8, #d9a43a 60%, #a86f1c); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0.15cqw 0 rgba(0, 0, 0, 0.6)) drop-shadow(0 0 1.4cqw rgba(255, 190, 80, 0.35)); }
-.mc-adv { opacity: 0.25; transform: scale(0.9); filter: grayscale(1); transition: opacity 0.6s, transform 0.6s cubic-bezier(.2, 1.4, .4, 1), filter 0.6s; }
-.mc-adv.is-on { opacity: 1; transform: none; filter: none; }
-.mc-adv-frame { display: grid; place-items: center; width: 14cqw; height: 14cqw; color: #ffe066; background: #3a3020; box-shadow: inset 0 0 0 0.5cqw #c9a24a, inset 0 0 0 0.9cqw #5a4422, 0 0 2.4cqw rgba(255, 200, 80, 0.4); }
-.mc-adv button:hover .mc-adv-frame, .mc-adv button:focus-visible .mc-adv-frame { box-shadow: inset 0 0 0 0.5cqw #ffe28a, inset 0 0 0 0.9cqw #7a5a2a, 0 0 3.4cqw rgba(255, 210, 90, 0.75); }
-.mc-adv-line { height: 0.4cqw; background: linear-gradient(90deg, transparent, #c9a24a 15%, #c9a24a 85%, transparent); }
-.mc-toast { padding: 0.55rem 0.9rem; background: #212121; box-shadow: inset 0 0 0 2px #555, inset 0 0 0 4px #111, 0 10px 30px rgba(0, 0, 0, 0.45); animation: mc-toast-in 0.5s cubic-bezier(.2, 1.3, .4, 1) both; color: #fff; }
-@keyframes mc-toast-in { from { transform: translateY(-16px); opacity: 0; } }
-
-/* an oak sign hung on the wall */
-.mc-sign { color: #2b1a0c; background: repeating-linear-gradient(180deg, #b98a55 0 22%, #a8784a 22% 25%), #b98a55; box-shadow: inset 0 0 0 1.4cqw #8a5c2e, inset 0 0 0 2cqw #6b4320, 0 1.6cqw 3cqw rgba(0, 0, 0, 0.45); }
-.mc-sign .mc-kicker { color: #5a3410; text-shadow: none; }
-.mc-sign-title { font-weight: 750; line-height: 0.95; color: #2b1a0c; }
-/* carved into sandstone */
-.mc-carved-sand { color: rgba(70, 44, 20, 0.85); }
-.mc-carved-sand .mc-kicker { color: rgba(110, 66, 26, 0.85); text-shadow: 0 1px 0 rgba(255, 240, 210, 0.45); }
-
-/* the tree */
-.mc-fruit { position: absolute; display: grid; justify-items: center; gap: 6px; transform: translate(-50%, -50%); animation: mc-sway 4.6s ease-in-out infinite; transform-origin: 50% -40%; }
-.mc-fruit:nth-of-type(2n) { animation-duration: 5.3s; animation-delay: -1.4s; }
-.mc-fruit-orb {
-  display: grid; place-items: center; width: clamp(40px, 3.8vw, 60px); aspect-ratio: 1; border-radius: 50%; color: #2a1404;
-  background: radial-gradient(circle at 35% 30%, #fff6cf, #ffc24a 45%, #d9761c 100%);
-  box-shadow: 0 0 24px 6px rgba(255, 190, 80, 0.55), 0 0 60px 16px rgba(255, 170, 60, 0.25); transition: transform 0.25s, box-shadow 0.25s;
-}
-.mc-fruit:hover .mc-fruit-orb, .mc-fruit:focus-visible .mc-fruit-orb { transform: scale(1.18); box-shadow: 0 0 34px 10px rgba(255, 200, 90, 0.75), 0 0 80px 24px rgba(255, 170, 60, 0.35); }
-.mc-fruit-label { font-size: 0.78rem; font-weight: 600; opacity: 0; transition: opacity 0.2s; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85); }
-.mc-fruit:hover .mc-fruit-label, .mc-fruit:focus-visible .mc-fruit-label { opacity: 1; }
-@keyframes mc-sway { 0%, 100% { transform: translate(-50%, -50%) rotate(-3deg); } 50% { transform: translate(-50%, -50%) rotate(3deg); } }
-.mc-signpost { background: #8b5a2b; box-shadow: inset 0 0 0 3px #6b4320, 0 8px 24px rgba(0, 0, 0, 0.4); }
-.mc-legal { font-size: 0.7rem; color: rgba(255, 255, 255, 0.72); white-space: nowrap; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8); }
-.mc-polaroid-caption { color: #fff8ea; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7); }
-@media (prefers-reduced-motion: reduce) { .mc-fruit { animation: none; } .mc-adv { transition: none; } .mc-toast { animation: none; } }
-
-/* phones: picture bands + Minecraft panels */
-.mc-m-panel { background: #2b2b2b; color: #f2f2f2; box-shadow: 0 0 0 2px #000, inset 3px 3px 0 #5a5a5a, inset -3px -3px 0 #151515, 0 10px 30px rgba(0, 0, 0, 0.5); }
-.mc-m-h2 { font-size: 1.6rem; font-weight: 700; line-height: 1.05; }
-.mc-m-row { background: rgba(255, 255, 255, 0.06); box-shadow: inset 2px 2px 0 rgba(255, 255, 255, 0.08), inset -2px -2px 0 rgba(0, 0, 0, 0.4); }
-.mc-m-slot { display: grid; place-items: center; width: 32px; height: 32px; background: #8b8b8b; color: #1e1e1e; box-shadow: inset 2px 2px 0 #373737, inset -2px -2px 0 #fff; }
-
-/* ---------- The Minecraft window (every click) ---------- */
-.mc-window { margin: auto; width: min(680px, 92vw); max-height: 88vh; padding: 0; border: 0; background: transparent; color: #1e1e1e; overflow: visible; font-family: var(--font-gsans), "Google Sans", ui-sans-serif, system-ui, sans-serif; }
-.mc-window-wide { width: min(980px, 94vw); }
-.mc-window::backdrop { background: rgba(8, 6, 4, 0.62); backdrop-filter: blur(3px); }
-.mc-window[open] .mc-window-inner { animation: mc-pop 0.28s cubic-bezier(.2, 1.4, .4, 1) both; }
-@keyframes mc-pop { from { transform: scale(0.92); opacity: 0; } }
-.mc-window-inner {
-  display: flex; flex-direction: column; max-height: 88vh; background: #c6c6c6;
-  /* original pixel bevel: black outline, white/grey highlight top-left, dark grey shadow bottom-right */
-  box-shadow: 0 0 0 3px #000, inset 4px 4px 0 #fff, inset -4px -4px 0 #555, 0 30px 80px rgba(0, 0, 0, 0.55);
-  border-radius: 2px; image-rendering: pixelated;
-}
-.mc-window-bar { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding: 1.1rem 1.25rem 0.6rem; }
-.mc-window-kicker { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #4b4b4b; }
-.mc-window-title { font-size: clamp(1.4rem, 2.4vw, 2rem); font-weight: 700; line-height: 1.05; color: #262626; }
-.mc-window-body { overflow-y: auto; padding: 0.6rem 1.25rem 1.4rem; margin: 0 8px 8px; background: #8b8b8b; box-shadow: inset 3px 3px 0 #373737, inset -3px -3px 0 #fff; color: #f4f4f4; }
-.mc-window-body .mc-hand { color: #ffe9a8; }
-.mc-window-body .mc-h3 { color: #fff; }
-.mc-window-body .mc-chip { background: rgba(0, 0, 0, 0.25); color: #fff; }
-.mc-inset { background: rgba(0, 0, 0, 0.18); box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.35), inset -2px -2px 0 rgba(255, 255, 255, 0.25); }
-.mc-btn { display: inline-flex; align-items: center; padding: 0.4rem 0.9rem; font-weight: 600; color: #1e1e1e; background: #a8a8a8; box-shadow: inset 2px 2px 0 #e8e8e8, inset -2px -2px 0 #585858, 0 0 0 2px #000; }
-.mc-btn:hover { background: #bfc8ff; }
-
-/* Hotbar */
-.hotbar {
-  position: fixed; left: 50%; bottom: 14px; z-index: 55; transform: translateX(-50%);
-  display: flex; flex-direction: column; align-items: center; gap: 6px;
-  transition: opacity .4s ease, transform .4s ease;
-}
-.hotbar-quiet { opacity: 0.25; transform: translateX(-50%) translateY(6px); }
-.hotbar:hover, .hotbar:focus-within { opacity: 1; transform: translateX(-50%); }
-.hotbar ol { background: rgba(20, 20, 24, 0.72); border: 2px solid rgba(0, 0, 0, 0.6); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.12); padding: 3px; gap: 3px; }
-.hotbar-slot {
-  position: relative; display: grid; place-items: center; width: 46px; height: 46px;
-  background: rgba(139, 139, 139, 0.35); box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.45), inset -2px -2px 0 rgba(255, 255, 255, 0.12);
-}
-.hotbar-slot:hover { background: rgba(170, 170, 170, 0.45); }
-.hotbar-slot-on { outline: 3px solid #f2f2f2; outline-offset: 1px; z-index: 1; }
-.hotbar-key { position: absolute; right: 3px; bottom: 1px; font: 600 10px var(--font-pixel), monospace; color: #fff; text-shadow: 1px 1px 0 #000; }
-.hotbar-label { font: 500 14px var(--font-pixel), monospace; color: #fff; text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.6); }
-@media (max-width: 520px) { .hotbar-slot { width: 34px; height: 34px; } .hotbar-slot svg { width: 20px; height: 20px; } }
-.mc-mobile .mc-itemframe { padding: 4px; box-shadow: inset 0 0 0 2px #6b4320, inset 0 0 0 4px #a8743e, 0 2px 6px rgba(0, 0, 0, 0.45); }
-.mc-window .mc-itemframe { padding: 5px; box-shadow: inset 0 0 0 3px #6b4320, inset 0 0 0 5px #a8743e, 0 2px 6px rgba(0, 0, 0, 0.45); }
+/* ---------- Other versions (PLAN-005): each brings its own styles, this is only what must exist before they load ---------- */
+html:is([data-mode="block"], [data-mode="win"]) { scrollbar-gutter: auto; overflow: hidden; overscroll-behavior: none; }
+html:is([data-mode="block"], [data-mode="win"]) [data-normal-only] { display: none !important; }
+.ver-cover { display: none; position: fixed; inset: 0; z-index: 2000; transition: opacity 0.45s ease, visibility 0s 0.45s; }
+html:is([data-mode="block"], [data-mode="win"]) .ver-cover { display: grid; place-items: center; }
+html[data-ready] .ver-cover { opacity: 0; visibility: hidden; pointer-events: none; }
+.ver-cover > div { position: absolute; inset: 0; display: none; }
+html[data-mode="win"] .ver-cover-win { display: block; background: linear-gradient(#2a68d8, #8dbcf5 45%, #ffdcc4); }
+html[data-mode="block"] .ver-cover-block { display: grid; place-content: center; justify-items: center; gap: 18px; background: #1d140d; color: #fff; font: 400 28px/1.3 var(--font-pixel), monospace; }
+.ver-cover-block span { width: min(320px, 70vw); height: 14px; border: 2px solid #fff; padding: 2px; overflow: hidden; }
+.ver-cover-block i { display: block; width: 30%; height: 100%; background: #6cc04a; animation: cover-run 1.2s steps(12) infinite alternate; }
+@keyframes cover-run { to { transform: translateX(233%); } }
+.ver-cover button { position: absolute; bottom: 32px; padding: 10px 18px; background: rgba(0, 0, 0, 0.6); color: #fff; border-radius: 6px; visibility: hidden; animation: cover-help 0s 8s forwards; }
+@keyframes cover-help { to { visibility: visible; } }
+.version-menu { transform-origin: 24px 0; animation: version-in 0.22s cubic-bezier(.2, .8, .2, 1); }
+@keyframes version-in { from { opacity: 0; scale: 0.97; } }
+@media (prefers-reduced-motion: reduce) { .version-menu, .ver-cover-block i { animation: none; } }

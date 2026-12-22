@@ -4,7 +4,7 @@ import ProjectLogo from "./ProjectLogo";
 
 export default function NextProject({ project }: { project: Project }) {
   return (
-    <section aria-label="Next project" className="container-x py-32">
+    <section aria-label="Next project" className="container-x py-16 md:py-24">
       <p className="label mb-6">Next project</p>
       <Link href={`/work/${project.slug}`} className="group block border-t border-line pt-10">
         <div className="flex items-center gap-4 md:gap-6">
@@ -14,7 +14,7 @@ export default function NextProject({ project }: { project: Project }) {
           </h2>
           <span aria-hidden="true" className="ml-auto hidden text-4xl text-muted transition-[color,transform] duration-300 group-hover:translate-x-2 group-hover:text-accent md:block">→</span>
         </div>
-        <p className="mt-6 max-w-2xl text-muted">{project.summary}</p>
+        <p className="mt-6 max-w-2xl text-muted">{project.short}</p>
       </Link>
     </section>
   );

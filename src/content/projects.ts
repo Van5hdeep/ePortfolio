@@ -8,6 +8,9 @@ export type Project = {
   logo: string;
   /** One line under the title. */
   summary: string;
+  /** The large project row: what it is, then what came of it. Both shortened from the text below. */
+  short: string;
+  result: string;
   problem: string;
   process: { title: string; body: string }[];
   outcome: string;
@@ -15,6 +18,8 @@ export type Project = {
   /** Screenshots, shown only in the case study's Screens slideshow. 1600×1000 (8:5) WebP. */
   slides: { src: string; alt: string }[];
   links: { live?: string; repo: string };
+  /** Public demo account for the live site, shown beside its button. */
+  demo?: { id: string; pass: string };
   order: number;
 };
 
@@ -30,6 +35,8 @@ export const projects: Project[] = [
     logo: "/logos/refile.svg",
     summary:
       "A resume workspace. Job seekers tailor one resume to every job with an AI editor that won't invent facts, and recruiters get a portal that ranks the resumes they receive.",
+    short: "A resume workspace with an AI editor that won't invent facts, plus a portal that ranks resumes for recruiters.",
+    result: "Live with 24 templates. A full audit found 34 issues, and all of them were fixed.",
     problem:
       "People rewrite the same resume for every application, and AI tools that help often add skills or numbers the person never gave. On the other side, recruiters sort piles of resumes by hand.",
     process: [
@@ -67,6 +74,8 @@ export const projects: Project[] = [
     logo: "/logos/taskr.svg",
     summary:
       "Four everyday tools under one account: a sticker to-do board, a personal finance tracker, A4 note pages and a diagram editor.",
+    short: "A sticker to-do board, a finance tracker, A4 note pages and a diagram editor under one account.",
+    result: "Live, with one-click guest sign-in. Each user can only read their own data.",
     problem: "Tasks, money, notes and diagrams usually live in four different apps with four logins and four searches.",
     process: [
       {
@@ -103,6 +112,8 @@ export const projects: Project[] = [
     logo: "/logos/west.svg",
     summary:
       "Web Event Scraping Tool. A crawler collects open hackathons from many sources into one index you can filter and save.",
+    short: "A crawler that collects open hackathons from many sources into one index you can filter and save.",
+    result: "Live with 370+ open hackathons. Listings past their deadline drop out on their own.",
     problem:
       "Open hackathons are spread across Unstop, company sites, news and forums, and many of the listings you find are already closed.",
     process: [
@@ -139,6 +150,8 @@ export const projects: Project[] = [
     logo: "/logos/bolo.svg",
     summary:
       "A voice-first antenatal care register for ASHA health workers. They speak the visit in Hindi, English or both, and the form fills itself.",
+    short: "A voice-first antenatal care register. Health workers speak the visit in Hindi, English or both, and the form fills itself.",
+    result: "Top 500 finalist from 100,000+ applications at India Runs on Voice, with 654 automated tests.",
     problem:
       "ASHA workers write every home visit twice, on paper and then into portals. It is slow, and a danger sign like high blood pressure is easy to miss.",
     process: [
@@ -162,7 +175,8 @@ export const projects: Project[] = [
       "Three phone screens: a dictated visit, a high-BP flag and the filled record",
       "The ASHA login keypad and the logbook of women",
     ]),
-    links: { repo: "https://github.com/Van5hdeep/bolo" },
+    links: { live: "https://boloreg.vercel.app", repo: "https://github.com/Van5hdeep/bolo" },
+    demo: { id: "1101", pass: "1234" },
     order: 4,
   },
 ];

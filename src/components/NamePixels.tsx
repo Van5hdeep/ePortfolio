@@ -1,6 +1,6 @@
 "use client";
 /* eslint-disable react-hooks/immutability, react-hooks/purity -- R3F idiom: per-frame uniform/attribute mutation, deliberately outside React state. */
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { gsap } from "@/lib/gsap";
@@ -328,7 +328,11 @@ export default function NamePixels({ g, mobile, pulse }: { g: React.RefObject<He
     };
   }, [g, S, scripts, mobile, geometry, material]);
 
+  const last = useRef(0);
   useFrame(({ clock }, dt0) => {
+    // Real seconds for the language holds: the shared canvas runs on its own, faster clock.
+    const now = performance.now(), real = Math.min((now - last.current) / 1000, 0.25);
+    last.current = now;
     const L = S.layout;
     if (!L) return;
     const dt = Math.min(dt0, 0.1);
@@ -363,7 +367,7 @@ export default function NamePixels({ g, mobile, pulse }: { g: React.RefObject<He
 
     // language cycle: paused while the cursor/finger is on the name or a morph is running
     if (S.active && !S.morphing && !near && S.lists.size > 1) {
-      S.hold += dt;
+      S.hold += real;
       const limit = S.current === 0 ? NAME_CYCLE.englishHold : NAME_CYCLE.otherHold;
       if (S.hold >= limit) {
         for (let step = 1; step <= scripts.length; step++) {

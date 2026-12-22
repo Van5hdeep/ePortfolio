@@ -8,7 +8,7 @@ export default function TechBadge({ id }: { id: TechId }) {
   return (
     <li
       style={brandVar(icon)}
-      className="inline-flex items-center gap-2 border border-line px-3.5 py-1.5 text-sm text-muted transition-colors hover:border-[color-mix(in_srgb,var(--brand,var(--accent))_50%,transparent)] hover:text-[var(--brand,var(--accent))]"
+      className="inline-flex items-center gap-1.5 border border-line px-2.5 py-1 text-[0.8125rem] sm:gap-2 sm:px-3.5 sm:py-1.5 sm:text-sm text-muted transition-colors hover:border-[color-mix(in_srgb,var(--brand,var(--accent))_50%,transparent)] hover:text-[var(--brand,var(--accent))]"
     >
       {icon && <BrandIcon icon={icon} className="size-3.5" />}
       <span>{t.label}</span>
@@ -18,7 +18,7 @@ export default function TechBadge({ id }: { id: TechId }) {
 
 export function TechList({ ids, label, className = "" }: { ids: TechId[]; label: string; className?: string }) {
   return (
-    <ul aria-label={label} className={`flex flex-wrap gap-2 ${className}`}>
+    <ul aria-label={label} className={`flex flex-wrap gap-1.5 sm:gap-2 ${className}`}>
       {ids.map((id) => <TechBadge key={id} id={id} />)}
     </ul>
   );

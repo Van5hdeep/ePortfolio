@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { site } from "@/content/site";
 import { getLenis } from "@/lib/lenis";
 
@@ -18,6 +19,15 @@ export default function Nav() {
     return () => { io.disconnect(); s.remove(); };
   }, []);
 
+  // Which section is under the middle of the screen: marks its link.
+  const path = usePathname(), [seen, setHere] = useState(""), here = path === "/" ? seen : "";
+  useEffect(() => {
+    if (path !== "/") return;
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) setHere(e.target.id); }), { rootMargin: "-45% 0px -54% 0px" });
+    ["hero", "work", "achievements", "experience", "about", "education", "contact"].forEach((id) => { const el = document.getElementById(id); if (el) io.observe(el); });
+    return () => io.disconnect();
+  }, [path]);
+
   useEffect(() => {
     const l = getLenis();
     if (open) l?.stop();
@@ -31,24 +41,24 @@ export default function Nav() {
     <>
       <header data-normal-only
         data-intro-hide
-        className={`fixed inset-x-0 top-0 z-50 flex items-center justify-between container-x py-5 border-b ${
+        className={`fixed inset-x-0 top-0 z-50 flex items-center justify-between container-x py-3 border-b ${
           scrolled ? "border-line bg-bg/90" : "border-transparent"
         }`}
       >
-        <Link href="/" aria-label={`${site.name}, home`} className="font-display text-xl font-semibold tracking-wide" onClick={() => setOpen(false)}>
+        <Link href="/" aria-label={`${site.monogram}, ${site.name}, home`} className="inline-flex min-h-11 items-center font-display text-xl font-semibold tracking-wide" onClick={() => setOpen(false)}>
           {site.monogram}
         </Link>
         <nav aria-label="Primary" className="hidden md:flex gap-4 lg:gap-8 xl:gap-10">
           {site.nav.map((n) => (
-            <Link key={n.label} href={n.href} className="text-sm text-muted hover:text-fg transition-colors">
+            <Link key={n.label} href={n.href} aria-current={here && n.href === `/#${here}` ? "location" : undefined} className="nav-link text-sm text-muted hover:text-fg transition-colors">
               {n.label}
             </Link>
           ))}
-          {site.resumes[0] && <Link href="/resume" className="text-sm text-muted hover:text-fg transition-colors">Resume</Link>}
+          {site.resumes[0] && <Link href="/resume" aria-current={path === "/resume" ? "page" : undefined} className="nav-link text-sm text-muted hover:text-fg transition-colors">Resume</Link>}
         </nav>
         <button
           type="button"
-          className="md:hidden text-sm text-fg"
+          className="-my-2 -mr-2 min-h-11 px-2 md:hidden text-sm text-fg"
           aria-expanded={open}
           aria-controls="mobile-menu"
           onClick={() => setOpen((o) => !o)}

@@ -32,11 +32,13 @@ There are two execution commands. Each works in this or any other session.
 - When finished, set the `Status:` of what you ran to `Executed YYYY-MM-DD (model)`, update the plan's `Change sets:` line, and fill in `Execution notes`.
 - Stop where the plan or change set says to stop (e.g. hand over for UI review). Don't start new work that isn't in it.
 
+## Branches (user, 2026-12-22)
+`main` = normal version only (live on Vercel). `minecraft-mode` = normal + Minecraft. `windows-11` = normal + Windows 11. Shared or normal-site changes go to `main` first, then into the other two. `three-versions` (local) = all three merged. Each version plugs in at two places: `src/lib/mode.ts` (VERSIONS) and `src/components/Versions.tsx` (PAGES).
+
 ## Content rule
-Real content is in `src/content/site.ts` and `src/content/projects.ts` (from CHANGE-03): About, skills, 4 projects (Refile, Taskr, WEST, Bolo, all built solo), education, achievements, contact and socials. Only use details the user gave or that come from their repos. Don't invent projects, employers, scores, bios or links. Experience shows "Coming Soon" (no internship yet).
+Real content is in `src/content/site.ts` and `src/content/projects.ts` (from CHANGE-03): About, skills, 4 projects (Refile, Taskr, WEST, Bolo, all built solo), education, achievements, contact and socials. Only use details the user gave or that come from their repos. Don't invent projects, employers, scores, bios or links. Experience shows "Open to internships" in the normal version (confirmed by the user 2026-12-22; no internship yet).
 
 ## Pending from the user
 - A custom sign to replace the "VM" monogram in the nav (top-left). Don't change the nav monogram until it's provided. The browser tab icon (`src/app/favicon.ico`, `icon.png`, `apple-icon.png`) also shows "VM" in Clash Display; replace it with the sign at the same time.
 - A photo for the About portrait (still a placeholder).
-- Bolo's live link (bolo-sandy.vercel.app returned 404 on 2026-12-17, so Bolo shows only a Code button).
 - Optional: Discord numeric user ID, to turn the copy-username button into a profile link.
