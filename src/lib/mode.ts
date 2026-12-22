@@ -11,6 +11,7 @@ export const VERSIONS: { id: Mode; name: string; line: string }[] = [
   { id: "normal", name: "Normal", line: "The original dark portfolio" },
   // Minecraft (branch minecraft-mode)
   // Windows 11 (branch windows-11)
+  { id: "win", name: "Windows 11", line: "A working desktop" },
 ];
 
 const KEY = "vm-mode";
